@@ -144,6 +144,67 @@ def test_oidc_staff_login_requires_mfa(seeded, monkeypatch):
         auth.set_jwks_client(None)
 
 
+def test_staff_can_be_suspended_and_signed_out(seeded, monkeypatch):
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    from dpdp.core import auth
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(auth, "_jwks_override",
+                        type("J", (), {"get_signing_key_from_jwt": lambda s, t: type("K", (), {"key": key.public_key()})()})())
+    monkeypatch.setenv("DPDP_OIDC_ISSUER", "https://sso.example.in/realms/acme")
+
+    def call(sub, issued=0, role="auditor", method="get", url="/v1/dashboard", **kw):
+        now = int(time.time())
+        tok = jwt.encode({"iss": "https://sso.example.in/realms/acme", "aud": "dpdp-platform", "sub": sub, "iat": now + issued,
+                          "exp": now + 300, "dpdp_tenant": seeded.slug, "roles": [role], "amr": ["mfa"]}, key, algorithm="RS256")
+        return getattr(seeded.c, method)(url, headers={"Authorization": f"Bearer {tok}"}, **kw)
+
+    made = seeded.post("/v1/admin/api-clients", json={"name": "sso", "scopes": ["staff:admin"]}).json()["api_key"]
+    sso = {"Authorization": f"Bearer {made}"}
+
+    def act(action, sub):
+        r = seeded.c.post(f"/v1/admin/staff/{action}", headers=sso, json={"subject": sub, "reason": "test"})
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    assert call("u-1").status_code == 200
+    act("suspend", "u-1")
+    assert call("u-1").json()["title"] == "staff_suspended"
+    assert call("u-2").status_code == 200                               # nobody else is affected
+    act("restore", "u-1")
+    assert call("u-1", issued=-5).json()["title"] == "signed_out"       # tokens from before stay dead
+    # iat has whole seconds, so allow a second to pass; PyJWT refuses an iat in the future
+    time.sleep(1.1)
+    assert call("u-1").status_code == 200
+    act("sign-out", "u-1")
+    assert call("u-1", issued=-5).json()["title"] == "signed_out"
+
+    act("suspend", "never-seen")                                        # before the first sign-in
+    assert call("never-seen").json()["title"] == "staff_suspended"
+    rows = {r["subject"]: r for r in seeded.c.get("/v1/admin/staff", headers=sso).json()}
+    assert rows["never-seen"]["suspended_at"] and rows["never-seen"]["last_seen_at"] is None and not rows["u-1"]["suspended_at"]
+
+    # the scope opens nothing else, and staff without it cannot use these calls
+    assert seeded.c.get("/v1/dashboard", headers=sso).status_code == 403
+    assert seeded.c.post("/v1/admin/api-clients", headers=sso, json={"name": "xx", "scopes": ["admin"]}).status_code == 403
+    assert call("u-2", method="post", url="/v1/admin/staff/suspend", json={"subject": "u-1"}).status_code == 403
+    ev = seeded.get("/v1/audit/events", params={"action": "staff.*"}).json()
+    ev = ev if isinstance(ev, list) else ev["events"]
+    assert [e["action"] for e in ev].count("staff.suspend") == 2 and {e["actor_type"] for e in ev} == {"service"}
+
+
+def test_staff_suspension_stays_inside_the_tenant(api, client):
+    import uuid
+
+    from conftest import Api, _tenant
+    slug = f"t{uuid.uuid4().hex[:8]}"
+    t, key = _tenant(slug)
+    other = Api(client, key, slug, t["tenant_id"])
+    assert api.post("/v1/admin/staff/suspend", json={"subject": "same-sub"}).status_code == 200
+    assert other.get("/v1/admin/staff").json() == []
+
+
 def test_vault_transit_provider_roundtrip():
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM

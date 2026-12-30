@@ -24,6 +24,7 @@ Base path `/v1`. JSON in and out. A running server serves an interactive referen
 | `governance:admin`, `governance:approve` | DPIAs, algorithms, SDF |
 | `security:admin` | CERT-In and protected-system records |
 | `audit:read` | Read-only access for auditors |
+| `staff:admin` | Suspending and restoring staff, ending their sessions |
 | `admin` | Everything, including API keys, subscribers and laws |
 
 ## Errors

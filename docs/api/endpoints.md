@@ -14,6 +14,10 @@
 | `GET` | `/v1/admin/deliveries` | Deliveries |
 | `POST` | `/v1/admin/keys/rewrap` | Run after rotating the KEK in Vault/HSM: re-wraps all DEKs under the newest KEK version. |
 | `POST` | `/v1/admin/keys/rotate` | New data encryption key version for this tenant; existing data stays readable. |
+| `GET` | `/v1/admin/staff` | Staff who have signed in or been suspended, with their last roles. |
+| `POST` | `/v1/admin/staff/restore` | Lift a suspension. The person must sign in again. |
+| `POST` | `/v1/admin/staff/sign-out` | End this person's sessions, for example after their roles changed. They can sign in again at once. |
+| `POST` | `/v1/admin/staff/suspend` | Refuse this person's tokens from now on, whatever their identity provider says. Works before their first sign-in. |
 | `POST` | `/v1/admin/subscribers` | Create Subscriber |
 | `GET` | `/v1/public/{tenant_slug}/contact` | Rule 9: business contact of the DPO / designated person, published for principals. |
 

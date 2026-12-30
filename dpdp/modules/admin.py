@@ -18,7 +18,7 @@ router = APIRouter(tags=["admin"])
 ALL_SCOPES = ["consent:write", "consent:verify", "consent:admin", "consent:ack", "rights:write", "rights:admin",
               "breach:report", "breach:admin", "breach:approve", "lifecycle:admin", "erasure:receipt", "erasure:subject", "vendor:admin",
               "vendor:attest", "inventory:admin", "inventory:scan", "governance:admin", "governance:approve", "security:admin", "audit:read",
-              "admin"]
+              "staff:admin", "admin"]
 
 
 def create_tenant(owner_cur, *, slug: str, legal_name: str, dpo_contact: dict, is_sdf: bool = False) -> tuple[dict, str]:
@@ -124,6 +124,53 @@ def rotate_client(client_id: uuid.UUID, body: RotateIn | None = None, caller: Ca
     auth.forget_key(bytes(c["key_hash"]))
     return {"client_id": row["client_id"], "api_key": key, "expires_at": row["expires_at"],
             "old_key_valid_until": old_until, "note": "shown once; store it in your secret manager"}
+
+
+# ----------------------------------------------------------------- staff
+# Staff accounts live in your identity provider. These calls cover the gap it cannot: a token already issued keeps
+# working until it expires, even after the person is removed there.
+@router.get("/v1/admin/staff")
+def list_staff(caller: Caller = Depends(require("staff:admin", "admin", "audit:read"))):
+    """Staff who have signed in or been suspended, with their last roles."""
+    with db.tx(caller.tenant_id, caller.actor) as cur:
+        return cur.execute("""SELECT subject, email, roles, last_seen_at, suspended_at, suspended_by, tokens_valid_after
+                                FROM core.staff ORDER BY last_seen_at DESC NULLS LAST, subject""").fetchall()
+
+
+class StaffIn(BaseModel):
+    subject: str = Field(min_length=1, max_length=255, description="the token's 'sub'")
+    reason: str | None = Field(None, max_length=500)
+
+
+def _staff_change(caller: Caller, body: StaffIn, action: str, sets: str, params: tuple = ()) -> dict:
+    with db.tx(caller.tenant_id, caller.actor) as cur:
+        cur.execute("INSERT INTO core.staff (tenant_id, subject, last_seen_at) VALUES (%s,%s,NULL) ON CONFLICT DO NOTHING",
+                    (caller.tenant_id, body.subject))
+        # clock_timestamp(): the time after the row lock, so a token issued while this call waited is covered too
+        row = cur.execute(f"UPDATE core.staff SET {sets}, tokens_valid_after=clock_timestamp() WHERE subject=%s"  # nosec B608
+                          " RETURNING subject, suspended_at, tokens_valid_after", (*params, body.subject)).fetchone()
+        audit.record(cur, caller.tenant_id, actor_type="user" if caller.kind == "staff" else "service",
+                     actor_id=caller.actor, action=action, resource=f"staff:{body.subject}", details={"reason": body.reason})
+    return row
+
+
+@router.post("/v1/admin/staff/suspend")
+def suspend_staff(body: StaffIn, caller: Caller = Depends(require("staff:admin", "admin"))):
+    """Refuse this person's tokens from now on, whatever their identity provider says. Works before their first sign-in."""
+    return _staff_change(caller, body, "staff.suspend",
+                         "suspended_at=coalesce(suspended_at, now()), suspended_by=coalesce(suspended_by, %s)", (caller.actor,))
+
+
+@router.post("/v1/admin/staff/restore")
+def restore_staff(body: StaffIn, caller: Caller = Depends(require("staff:admin", "admin"))):
+    """Lift a suspension. The person must sign in again."""
+    return _staff_change(caller, body, "staff.restore", "suspended_at=NULL, suspended_by=NULL")
+
+
+@router.post("/v1/admin/staff/sign-out")
+def sign_out_staff(body: StaffIn, caller: Caller = Depends(require("staff:admin", "admin"))):
+    """End this person's sessions, for example after their roles changed. They can sign in again at once."""
+    return _staff_change(caller, body, "staff.sign_out", "suspended_at=suspended_at")
 
 
 class SubscriberIn(BaseModel):

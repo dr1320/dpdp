@@ -2936,6 +2936,34 @@
     "title": "SendIn",
     "type": "object"
    },
+   "StaffIn": {
+    "properties": {
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "subject": {
+      "description": "the token's 'sub'",
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Subject",
+      "type": "string"
+     }
+    },
+    "required": [
+     "subject"
+    ],
+    "title": "StaffIn",
+    "type": "object"
+   },
    "StartIn": {
     "properties": {
      "accept_rejected": {
@@ -3804,7 +3832,7 @@
  "info": {
   "description": "Consent, rights, retention, breach and audit controls for the DPDP Act 2023 and DPDP Rules 2025.",
   "title": "DPDP Compliance Platform",
-  "version": "1.5.1"
+  "version": "1.6.0"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -4310,6 +4338,228 @@
     "summary": "Set Regimes",
     "tags": [
      "privacy"
+    ]
+   }
+  },
+  "/v1/admin/staff": {
+   "get": {
+    "description": "Staff who have signed in or been suspended, with their last roles.",
+    "operationId": "list_staff_v1_admin_staff_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Staff",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/v1/admin/staff/restore": {
+   "post": {
+    "description": "Lift a suspension. The person must sign in again.",
+    "operationId": "restore_staff_v1_admin_staff_restore_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StaffIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Restore Staff",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/v1/admin/staff/sign-out": {
+   "post": {
+    "description": "End this person's sessions, for example after their roles changed. They can sign in again at once.",
+    "operationId": "sign_out_staff_v1_admin_staff_sign_out_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StaffIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sign Out Staff",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/v1/admin/staff/suspend": {
+   "post": {
+    "description": "Refuse this person's tokens from now on, whatever their identity provider says. Works before their first sign-in.",
+    "operationId": "suspend_staff_v1_admin_staff_suspend_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StaffIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Suspend Staff",
+    "tags": [
+     "admin"
     ]
    }
   },

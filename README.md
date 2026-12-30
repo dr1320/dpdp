@@ -185,7 +185,7 @@ The tests create a scratch database. They exercise RLS, triggers and grants agai
 
 ## API scopes
 
-`consent:write`, `consent:verify`, `consent:admin`, `consent:ack`, `rights:write`, `rights:admin`, `breach:report`, `breach:admin`, `breach:approve` (DPO), `lifecycle:admin`, `erasure:receipt` (processors), `erasure:subject` (connectors that erase), `vendor:admin`, `vendor:attest`, `inventory:admin`, `inventory:scan` (connectors), `governance:admin`, `governance:approve`, `audit:read` (auditors), `admin`.
+`consent:write`, `consent:verify`, `consent:admin`, `consent:ack`, `rights:write`, `rights:admin`, `breach:report`, `breach:admin`, `breach:approve` (DPO), `lifecycle:admin`, `erasure:receipt` (processors), `erasure:subject` (connectors that erase), `vendor:admin`, `vendor:attest`, `inventory:admin`, `inventory:scan` (connectors), `governance:admin`, `governance:approve`, `staff:admin`, `audit:read` (auditors), `admin`.
 
 ## Design decisions
 

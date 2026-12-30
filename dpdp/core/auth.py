@@ -157,9 +157,15 @@ def _oidc(token: str) -> Caller:
         raise Problem(403, "no_role", "no DPDP role assigned to this user")
     name = claims.get("preferred_username") or claims.get("email") or claims["sub"]
     with db.tx(tid, f"user:{name}") as cur:
-        cur.execute("""INSERT INTO core.staff (tenant_id, subject, email, roles) VALUES (%s,%s,%s,%s)
-                       ON CONFLICT (tenant_id, subject) DO UPDATE SET email=EXCLUDED.email, roles=EXCLUDED.roles,
-                         last_seen_at=now()""", (tid, claims["sub"], claims.get("email"), sorted(roles)))
+        staff = cur.execute("""INSERT INTO core.staff (tenant_id, subject, email, roles) VALUES (%s,%s,%s,%s)
+                               ON CONFLICT (tenant_id, subject) DO UPDATE SET email=EXCLUDED.email, roles=EXCLUDED.roles,
+                                 last_seen_at=now() RETURNING suspended_at, tokens_valid_after""",
+                            (tid, claims["sub"], claims.get("email"), sorted(roles))).fetchone()
+        # Raising rolls the update back, so a refused call does not count as "seen".
+        if staff["suspended_at"]:
+            raise Problem(403, "staff_suspended", "this person's access to the platform is suspended")
+        if staff["tokens_valid_after"] and claims["iat"] < staff["tokens_valid_after"].timestamp():
+            raise Problem(401, "signed_out", "this session was ended; sign in again")
     return Caller(None, tid, name, scopes, kind="staff")
 
 
