@@ -22,10 +22,11 @@ To publish a new version: update `version` in `pyproject.toml` and `deploy/helm/
 
 ## Unreleased
 
-Run the migrations before starting the new version (`012_import_renotice.sql`).
+Run the migrations before starting the new version (the latest is `014_staff_suspension.sql`).
 
 - **New: import existing customers and past consents.** Upload a CSV in the console or with `scripts/import_consents.py`, match your columns, see what would be rejected and why, then start. An import never brings back a consent someone refused or withdrew here. See [Import and re-notice](modules/import.md).
 - **New: re-notice campaigns** for the Section 5(2) notice, by email and SMS, with a personal link to keep or withdraw each consent, reminders, live progress, a list of people not reached, and proof of who was told.
+- **New: suspend a staff member at once.** `POST /v1/admin/staff/suspend` refuses a person's tokens straight away instead of when they expire. `restore` and `sign-out` go with it. See [Security](security.md#when-someone-leaves).
 - Live consent writes now lock the person before the audit chain. Two simultaneous first consents for one person used to fail with an error; now they queue.
 - The worker sends queued messages for up to 20 seconds a pass instead of one batch of 200, with breach and erasure notices ahead of campaigns.
 - Fix: some invalid API input returned a 500 error instead of 422 with the reason.
