@@ -22,7 +22,7 @@ To publish a new version: update `version` in `pyproject.toml` and `deploy/helm/
 
 ## Unreleased
 
-- **Licence:** the core is now open source under the GNU AGPL, version 3 only, with a commercial licence as an alternative. Earlier releases are not covered. See [Licensing](licensing.md).
+- **Licence:** the core is now open source under the GNU AGPL, version 3 only, with a commercial licence as an alternative. The browser consent SDK is under Apache 2.0, so it can go on any website. Earlier releases are not covered. See [Licensing](licensing.md).
 
 ## 1.5.1 (23 December 2026)
 

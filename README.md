@@ -199,7 +199,7 @@ The tests create a scratch database. They exercise RLS, triggers and grants agai
 
 ## Licence
 
-The core is free under the [GNU AGPL, version 3 only](LICENSE). If you modify it and let people use it over a network, you must offer them your source. Organisations that cannot accept those terms can ask for a commercial licence. Ready-made connectors, SSO extras beyond OIDC, and support are paid. See [Licensing](docs/licensing.md) for the split and [Contributing](CONTRIBUTING.md) before sending code.
+The core is free under the [GNU AGPL, version 3 only](LICENSE). If you modify it and let people use it over a network, you must offer them your source. The browser consent SDK in `sdk/web` is under [Apache 2.0](sdk/web/LICENSE), so it can go on any website. Organisations that cannot accept those terms can ask for a commercial licence. Ready-made connectors, SSO extras beyond OIDC, and support are paid. See [Licensing](docs/licensing.md) for the split and [Contributing](CONTRIBUTING.md) before sending code.
 
 ## Legal note
 

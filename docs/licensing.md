@@ -8,9 +8,11 @@ This page is a summary, not legal advice. If it and the licence text differ, the
 
 ## What the licence covers
 
-It covers everything in this repository, unless a file says otherwise: the API and worker, the console and portals, the law packs, the browser consent SDK, the deployment files, the scripts and the documentation.
+It covers everything in this repository, unless a file says otherwise: the API and worker, the console and portals, the law packs, the deployment files, the scripts and the documentation.
 
-The AGPL grant applies to the `main` branch from the commit that added `LICENSE`, and to releases made from it. A branch or pull request in this repository that has not been merged is a proposal, and no licence is granted on it. Release 1.5.1 and earlier were published without an open-source licence and are not covered.
+The one exception is the browser consent SDK, `sdk/web/dpdp-consent.js`. It runs inside your own websites, so it is under the permissive [Apache License 2.0](https://github.com/dr1320/dpdp/blob/main/sdk/web/LICENSE) instead: you can load it, change it and include it in closed products, as long as you keep its notices.
+
+These grants apply to the `main` branch from the commit that added the licence files, and to releases made from it. A branch or pull request in this repository that has not been merged is a proposal, and no licence is granted on it. Release 1.5.1 and earlier were published without an open-source licence and are not covered.
 
 ## Using the core under the AGPL
 
@@ -31,11 +33,11 @@ To ask for one, open a [GitHub issue](https://github.com/dr1320/dpdp/issues) tit
 
 ## What is free and what is paid
 
-| Free core (AGPL) | Paid |
+| Free | Paid |
 | --- | --- |
 | Every module in this repository, including all law packs | Ready-made connectors to specific third-party products |
 | Staff single sign-on with OpenID Connect (OIDC) and MFA | SSO extras beyond OIDC: SAML sign-in and SCIM user provisioning (planned, not available yet) |
-| The API, signed webhooks and the consent SDK | Support |
+| The API and signed webhooks, and the consent SDK (Apache 2.0) | Support |
 | The discovery scanners in `scripts/scan.py` (PostgreSQL, MongoDB, S3, CSV, REST) | The commercial licence |
 | Deployment files, monitoring and documentation | |
 
@@ -43,7 +45,7 @@ Paid add-ons are kept outside this repository under their own terms.
 
 ## Third-party software
 
-Libraries and container images used with the platform keep their own licences; neither the AGPL grant above nor a commercial licence changes them. Licences for the libraries built into the web pages are in [`THIRD-PARTY-NOTICES.md`](https://github.com/dr1320/dpdp/blob/main/THIRD-PARTY-NOTICES.md). Python packages carry their licences in their own metadata; the database driver, psycopg, is LGPL-3.0. The optional monitoring add-on and the air-gapped bundle use the Grafana image, which is itself AGPL-3.0.
+Libraries and container images used with the platform keep their own licences; neither the grants above nor a commercial licence changes them. Licences for the libraries built into the web pages are in [`THIRD-PARTY-NOTICES.md`](https://github.com/dr1320/dpdp/blob/main/THIRD-PARTY-NOTICES.md). Python packages carry their licences in their own metadata; the database driver, psycopg, is LGPL-3.0. The optional monitoring add-on and the air-gapped bundle use the Grafana image, which is itself AGPL-3.0.
 
 ## Contributing
 
