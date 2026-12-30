@@ -179,7 +179,7 @@ The tests create a scratch database. They exercise RLS, triggers and grants agai
 
 1. **Setup (DPO console or API):** create purposes, publish a notice in all 23 locales, register subscribers (internal apps, processors, Consent Managers), add systems and assets, and set retention policies.
 2. **Collect:** render `<dpdp-consent>`. Your backend posts the decisions to `POST /v1/consent` and keeps the signed receipt.
-3. **Decide:** before processing, call `GET /v1/consent/verify` (or `POST /v1/consent/verify:batch` for jobs). It returns `deny` when consent is missing or the decision is unavailable.
+3. **Decide:** before processing, call `POST /v1/consent/verify` (or `POST /v1/consent/verify:batch` for jobs). It returns `deny` when consent is missing or the decision is unavailable.
 4. **React:** consume `consent.v1` and `erasure.v1` webhooks. Each one is signed with `X-DPDP-Signature` = HMAC-SHA256(secret, timestamp + "." + body). Acknowledge each halt with `POST /v1/consent/withdrawals/{id}/ack`, and send erasure receipts to `POST /v1/erasure/receipts`.
 5. **Report activity:** `POST /v1/principals/activity` resets inactivity clocks and cancels any pending 48-hour erasures.
 

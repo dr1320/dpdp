@@ -22,15 +22,26 @@ To publish a new version: update `version` in `pyproject.toml` and `deploy/helm/
 
 ## Unreleased
 
-Run the migrations before starting the new version (the latest is `014_staff_suspension.sql`).
+Run the migrations before starting the new version (`014_staff_suspension.sql`).
+
+- **New: suspend a staff member at once.** `POST /v1/admin/staff/suspend` refuses a person's tokens straight away instead of when they expire. `restore` and `sign-out` go with it. See [Security](security.md#when-someone-leaves).
+
+## 1.6.0
+
+Upgrade from 1.5.1: run the migrations before starting the new version (`012_import_renotice.sql` and `013_sector_rules.sql`; `docker compose run --rm migrate`, or the Ansible `upgrade.yml` playbook does it). Tested by upgrading a running 1.5.1 installation with data in place.
 
 - **New: import existing customers and past consents.** Upload a CSV in the console or with `scripts/import_consents.py`, match your columns, see what would be rejected and why, then start. An import never brings back a consent someone refused or withdrew here. See [Import and re-notice](modules/import.md).
 - **New: re-notice campaigns** for the Section 5(2) notice, by email and SMS, with a personal link to keep or withdraw each consent, reminders, live progress, a list of people not reached, and proof of who was told.
-- **New: suspend a staff member at once.** `POST /v1/admin/staff/suspend` refuses a person's tokens straight away instead of when they expire. `restore` and `sign-out` go with it. See [Security](security.md#when-someone-leaves).
 - Live consent writes now lock the person before the audit chain. Two simultaneous first consents for one person used to fail with an error; now they queue.
 - The worker sends queued messages for up to 20 seconds a pass instead of one batch of 200, with breach and erasure notices ahead of campaigns.
+- **Customer references stay out of server logs.** The API and nginx access logs no longer record query strings or the secret in a processor's link. New `POST /v1/consent/verify`, `POST /v1/consent/history` and `POST /v1/privacy/opt-outs/lookup` take the reference in the body, so other proxies can't log it either. The GET forms still work; move your apps to POST if your references identify people. Copy the new `nginx/dpdp.conf.template` when you upgrade.
 - Fix: some invalid API input returned a 500 error instead of 422 with the reason.
-- **New image and chart address.** The GitHub account is now `dr1320`, so images and charts, including 1.5 and 1.5.1, are at `ghcr.io/dr1320/...`. The deploy kit and Helm chart published with 1.5.1 still name the old address, which no longer works. Set `DPDP_IMAGE` (Compose), `dpdp_image` (Ansible) or `image.repository` (Helm) to the new one. Air-gapped bundles carry their images and are not affected.
+- **New image and chart address.** The GitHub account is now `dr1320`, so images and charts, including 1.5 and 1.5.1, are at `ghcr.io/dr1320/...`. The old address no longer works: if you set `DPDP_IMAGE` (Compose), `dpdp_image` (Ansible) or `image.repository` (Helm) to it, change it. The 1.5.1 packages were rebuilt on 30 December with the new address, so a deploy kit or chart downloaded before then still names the old one.
+- **New: RBI and IRDAI rule packs** for commercial banks, NBFCs (middle layer and above) and insurers: incident reporting (RBI's 6 hours run from detection, including at a service provider), record-keeping periods and an outsourcing register. An erasure keeps what a sector rule covers, erases the rest, and a person releases it once the period has ended. See [Sector rules](modules/sector-rules.md).
+- **New: connectors can look up whose record an erasure task concerns.** `GET /v1/erasure/tasks/{id}/subject` answers while the task is open, refuses if a legal hold was placed since the task was sent, and is audited. It needs its own scope, `erasure:subject`.
+- Fix: releasing a legal hold now plans the erasure again. It used to tell systems to restrict instead of erase, ignore other holds and statutory overrides, and start erasures whose 48-hour notice was still running or that had been cancelled.
+- Re-notice links no longer carry their secret in the URL path, so web servers and proxies in front of the platform no longer write it to their access logs.
+- Release packages: the Helm chart and the deploy kit always point at the release's own image; air-gapped bundles still build when Ansible Galaxy is down.
 
 ## 1.5.1 (23 December 2026)
 

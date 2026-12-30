@@ -129,7 +129,7 @@ class Journey:
             **extra})
 
     def verify(self, name: str, purpose: str, **kw) -> dict:
-        return self.api.get("/v1/consent/verify", principal_ref=self.ref(name), purpose=purpose, **kw)
+        return self.api.post("/v1/consent/verify", {"principal_ref": self.ref(name), "purpose": purpose, **kw})
 
     # 1 ------------------------------------------------------------------------------------------------------------
     def setup(self):
@@ -195,7 +195,7 @@ class Journey:
         for sub in ("crm", "mailer-hook"):
             a.post(f"/v1/consent/withdrawals/{wd['artifact_id']}/ack", {"subscriber_code": sub, "detail": {"e2e": True}})
         check(a.get(f"/v1/consent/withdrawals/{wd['artifact_id']}")["all_halted"], "halt acknowledgements not recorded")
-        hist = a.get("/v1/consent/history", principal_ref=self.ref("alice"))
+        hist = a.post("/v1/consent/history", {"principal_ref": self.ref("alice")})
         check(all(c["valid"] for c in hist["chains"].values()), "consent hash chain does not verify")
         pending = a.get("/v1/admin/deliveries")
         check(len(pending) > 0, "no events queued for the pull-based subscribers")
@@ -307,9 +307,9 @@ class Journey:
     def laws_flow(self):
         a = self.api
         self.consent("eve")
-        v = self.verify("eve", "ca_ad_partners", gpc="true")
+        v = self.verify("eve", "ca_ad_partners", gpc=True)
         check(v["decision"] == "deny", "Global Privacy Control did not opt the person out")
-        opt = a.get("/v1/privacy/opt-outs", principal_ref=self.ref("eve"))
+        opt = a.post("/v1/privacy/opt-outs/lookup", {"principal_ref": self.ref("eve")})
         check(opt, "GPC opt-out not recorded")
         a.post("/v1/privacy/opt-outs", {"principal_ref": self.ref("frank"), "kind": "sale_share"})
         c = a.post("/v1/rights/requests", {"principal_ref": self.ref("eve"), "type": "access", "regime": "ccpa"})

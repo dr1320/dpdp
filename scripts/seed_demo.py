@@ -167,7 +167,7 @@ def seed_all_laws(api: Client, base: dict) -> dict:
 
     # CCPA: browsers sending Global Privacy Control are opted out of sharing on the first check, plus explicit requests
     for ref in refs[23:27]:
-        api.get("/v1/consent/verify", principal_ref=ref, purpose="ca_ad_partners", gpc="true")
+        api.post("/v1/consent/verify", {"principal_ref": ref, "purpose": "ca_ad_partners", "gpc": True})
     api.post("/v1/privacy/opt-outs", {"principal_ref": refs[27], "kind": "sale_share"})
     api.post("/v1/rights/requests", {"principal_ref": refs[28], "type": "access", "regime": "ccpa"})
     api.post("/v1/rights/requests", {"principal_ref": refs[29], "type": "limit_sensitive", "regime": "ccpa"})

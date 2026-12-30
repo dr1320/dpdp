@@ -47,8 +47,10 @@
 | --- | --- | --- |
 | `POST` | `/v1/consent` | Record Consent |
 | `GET` | `/v1/consent/history` | Full ledger for one principal, with per-purpose chain verification (proof of consent, s.6(10)). |
+| `POST` | `/v1/consent/history` | The same ledger as the GET form, with the person's reference in the body so that no access log records it. |
 | `POST` | `/v1/consent/receipts/verify` | Anyone holding a receipt can check its signature offline or here. |
-| `GET` | `/v1/consent/verify` | Verify |
+| `GET` | `/v1/consent/verify` | May this person's data be used for this purpose? The reference is part of the URL here, which web servers and |
+| `POST` | `/v1/consent/verify` | The same decision as the GET form, with the person's reference in the body so that no access log records it. |
 | `POST` | `/v1/consent/verify:batch` | Verify Batch |
 | `POST` | `/v1/consent/withdraw` | Withdraw |
 | `GET` | `/v1/consent/withdrawals/{artifact_id}` | Withdrawal Status |
@@ -144,6 +146,7 @@
 | `PUT` | `/v1/admin/regimes` | Set Regimes |
 | `GET` | `/v1/privacy/opt-outs` | Opt-out status, so a site can show 'Opt-Out Request Honored' (Regs 7025(c)(6)). |
 | `POST` | `/v1/privacy/opt-outs` | Create Opt Out |
+| `POST` | `/v1/privacy/opt-outs/lookup` | The same status as GET /v1/privacy/opt-outs, with the reference in the body so that no access log records it. |
 | `POST` | `/v1/privacy/opt-outs/revoke` | The consumer chose to opt back in (their own, separate action; never inferred). |
 | `GET` | `/v1/regimes` | List Regimes |
 | `GET` | `/v1/regimes/{code}` | Get Regime |
