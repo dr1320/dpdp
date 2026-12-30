@@ -4,7 +4,7 @@ Windows (Docker Desktop), from a copy of the repository.
 
     python scripts/e2e_docker.py                 # build the image from this checkout, test, then remove everything
     python scripts/e2e_docker.py --browser       # also run the browser and accessibility tests (needs Node.js 20)
-    python scripts/e2e_docker.py --image ghcr.io/dramitsinghindia/dpdp:1.5 --keep   # test a published image, leave it running
+    python scripts/e2e_docker.py --image ghcr.io/dr1320/dpdp:1.5 --keep   # test a published image, leave it running
 
 What it does:
   1. Builds the image from the Dockerfile (or uses --image).

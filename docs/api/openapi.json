@@ -114,6 +114,296 @@
     "title": "AnswerIn",
     "type": "object"
    },
+   "ArrangementIn": {
+    "properties": {
+     "activity": {
+      "minLength": 3,
+      "title": "Activity",
+      "type": "string"
+     },
+     "approved_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approved By"
+     },
+     "approved_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approved On"
+     },
+     "clauses": {
+      "default": [],
+      "description": "ids of the clauses the contract has (GET /v1/outsourcing/clauses)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Clauses",
+      "type": "array"
+     },
+     "code": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+      "title": "Code",
+      "type": "string"
+     },
+     "contract_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contract Ref"
+     },
+     "data_locations": {
+      "default": [
+       "IN"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "title": "Data Locations",
+      "type": "array"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     },
+     "exit_plan_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exit Plan Ref"
+     },
+     "kind": {
+      "description": "it: IT services; financial: financial services; other",
+      "enum": [
+       "it",
+       "financial",
+       "other"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "material": {
+      "title": "Material",
+      "type": "boolean"
+     },
+     "materiality_reason": {
+      "description": "Why it is or is not material, kept as evidence",
+      "minLength": 5,
+      "title": "Materiality Reason",
+      "type": "string"
+     },
+     "processor_code": {
+      "title": "Processor Code",
+      "type": "string"
+     },
+     "started_on": {
+      "format": "date",
+      "title": "Started On",
+      "type": "string"
+     },
+     "subcontractors": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Subcontractors",
+      "type": "array"
+     }
+    },
+    "required": [
+     "code",
+     "processor_code",
+     "activity",
+     "kind",
+     "material",
+     "materiality_reason",
+     "started_on"
+    ],
+    "title": "ArrangementIn",
+    "type": "object"
+   },
+   "ArrangementPatch": {
+    "properties": {
+     "activity": {
+      "anyOf": [
+       {
+        "minLength": 3,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activity"
+     },
+     "approved_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approved By"
+     },
+     "approved_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approved On"
+     },
+     "clauses": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clauses"
+     },
+     "contract_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contract Ref"
+     },
+     "data_locations": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data Locations"
+     },
+     "ended_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended On"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     },
+     "exit_plan_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exit Plan Ref"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "materiality_reason": {
+      "anyOf": [
+       {
+        "minLength": 5,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Materiality Reason"
+     },
+     "subcontractors": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subcontractors"
+     }
+    },
+    "title": "ArrangementPatch",
+    "type": "object"
+   },
    "AssetIn": {
     "properties": {
      "data_category": {
@@ -466,6 +756,24 @@
      }
     },
     "title": "CascadeScope",
+    "type": "object"
+   },
+   "CategoriesIn": {
+    "properties": {
+     "data_categories": {
+      "description": "Your data map's names for the records this rule covers; replaces the pack's names",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Data Categories",
+      "type": "array"
+     }
+    },
+    "required": [
+     "data_categories"
+    ],
+    "title": "CategoriesIn",
     "type": "object"
    },
    "Choice": {
@@ -1014,6 +1322,65 @@
     "title": "DutyIn",
     "type": "object"
    },
+   "EventIn": {
+    "properties": {
+     "amount_inr": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "claim_settled only: the claim amount, which decides the period",
+      "title": "Amount Inr"
+     },
+     "event": {
+      "description": "relationship_ended and policies_ended mean the person's last account or policy, not one of several",
+      "enum": [
+       "relationship_ended",
+       "last_transaction",
+       "policies_ended",
+       "claim_settled"
+      ],
+      "title": "Event",
+      "type": "string"
+     },
+     "occurred_on": {
+      "format": "date",
+      "title": "Occurred On",
+      "type": "string"
+     },
+     "principal_ref": {
+      "title": "Principal Ref",
+      "type": "string"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "e.g. the claim or account number in your system",
+      "title": "Reference"
+     }
+    },
+    "required": [
+     "principal_ref",
+     "event",
+     "occurred_on"
+    ],
+    "title": "EventIn",
+    "type": "object"
+   },
    "ExtendIn": {
     "properties": {
      "reason": {
@@ -1499,6 +1866,7 @@
       "type": "string"
      },
      "detected_at": {
+      "description": "First detection, by you or by the service provider that was attacked. RBI's 6 hours run from here",
       "format": "date-time",
       "title": "Detected At",
       "type": "string"
@@ -2492,39 +2860,6 @@
     "title": "RequestIn",
     "type": "object"
    },
-   "ReviewIn": {
-    "properties": {
-     "keep": {
-      "description": "grants confirmed as still needed",
-      "items": {
-       "format": "uuid",
-       "type": "string"
-      },
-      "title": "Keep",
-      "type": "array"
-     },
-     "revoke": {
-      "default": [],
-      "items": {
-       "format": "uuid",
-       "type": "string"
-      },
-      "title": "Revoke",
-      "type": "array"
-     },
-     "summary": {
-      "minLength": 5,
-      "title": "Summary",
-      "type": "string"
-     }
-    },
-    "required": [
-     "keep",
-     "summary"
-    ],
-    "title": "ReviewIn",
-    "type": "object"
-   },
    "RotateIn": {
     "properties": {
      "expires_in_days": {
@@ -2923,6 +3258,21 @@
     "title": "VerifyItem",
     "type": "object"
    },
+   "VoidIn": {
+    "properties": {
+     "reason": {
+      "description": "e.g. wrong date, or the customer came back",
+      "minLength": 5,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "VoidIn",
+    "type": "object"
+   },
    "Wording": {
     "properties": {
      "body": {
@@ -3016,6 +3366,57 @@
      "principal_ref"
     ],
     "title": "ActivityIn",
+    "type": "object"
+   },
+   "dpdp__modules__outsourcing__ReviewIn": {
+    "properties": {
+     "evidence_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Ref"
+     },
+     "kind": {
+      "enum": [
+       "review",
+       "audit",
+       "exit_test"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "outcome": {
+      "default": "ok",
+      "enum": [
+       "ok",
+       "issues_found",
+       "failed"
+      ],
+      "title": "Outcome",
+      "type": "string"
+     },
+     "performed_on": {
+      "format": "date",
+      "title": "Performed On",
+      "type": "string"
+     },
+     "summary": {
+      "minLength": 5,
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "performed_on",
+     "summary"
+    ],
+    "title": "ReviewIn",
     "type": "object"
    },
    "dpdp__modules__portal__GrantIn": {
@@ -3234,6 +3635,39 @@
      "access_level"
     ],
     "title": "GrantIn",
+    "type": "object"
+   },
+   "dpdp__modules__security__ReviewIn": {
+    "properties": {
+     "keep": {
+      "description": "grants confirmed as still needed",
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Keep",
+      "type": "array"
+     },
+     "revoke": {
+      "default": [],
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Revoke",
+      "type": "array"
+     },
+     "summary": {
+      "minLength": 5,
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "keep",
+     "summary"
+    ],
+    "title": "ReviewIn",
     "type": "object"
    },
    "dpdp__modules__security__SystemIn": {
@@ -5329,6 +5763,64 @@
     ]
    }
   },
+  "/v1/breaches/{incident_id}/sector-report": {
+   "get": {
+    "description": "The facts for the reports to RBI (DAKSH) or IRDAI, gathered from the incident record.",
+    "operationId": "sector_report_v1_breaches__incident_id__sector_report_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "incident_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Incident Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sector Report",
+    "tags": [
+     "breach"
+    ]
+   }
+  },
   "/v1/compliance/overview": {
    "get": {
     "operationId": "overview_v1_compliance_overview_get",
@@ -6358,6 +6850,64 @@
      }
     },
     "summary": "Erasure Receipt",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
+  "/v1/erasure/tasks/{task_id}/subject": {
+   "get": {
+    "description": "For connectors: whose record an open erasure task concerns, and which fields. Answers only while the task waits for\na receipt, and refuses when a legal hold has been placed since it was sent, so call it again just before erasing.",
+    "operationId": "erasure_subject_v1_erasure_tasks__task_id__subject_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Task Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Erasure Subject",
     "tags": [
      "retention-erasure"
     ]
@@ -7816,6 +8366,345 @@
     "summary": "Publish Notice",
     "tags": [
      "consent"
+    ]
+   }
+  },
+  "/v1/outsourcing": {
+   "get": {
+    "description": "The register: every arrangement, its last reviews and what the enabled rules still ask of it.",
+    "operationId": "list_arrangements_v1_outsourcing_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Arrangements",
+    "tags": [
+     "vendors"
+    ]
+   },
+   "post": {
+    "operationId": "add_arrangement_v1_outsourcing_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArrangementIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Arrangement",
+    "tags": [
+     "vendors"
+    ]
+   }
+  },
+  "/v1/outsourcing/clauses": {
+   "get": {
+    "description": "Contract clauses the enabled packs ask for, and what they say may not be outsourced.",
+    "operationId": "list_clauses_v1_outsourcing_clauses_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Clauses",
+    "tags": [
+     "vendors"
+    ]
+   }
+  },
+  "/v1/outsourcing/{code}": {
+   "patch": {
+    "description": "Update an arrangement, or close it with ended_on. Every change goes to the audit log.",
+    "operationId": "change_arrangement_v1_outsourcing__code__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArrangementPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Change Arrangement",
+    "tags": [
+     "vendors"
+    ]
+   }
+  },
+  "/v1/outsourcing/{code}/reviews": {
+   "get": {
+    "operationId": "list_reviews_v1_outsourcing__code__reviews_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Reviews",
+    "tags": [
+     "vendors"
+    ]
+   },
+   "post": {
+    "description": "Record a review, audit or exit test. A failed one does not reset the clock.",
+    "operationId": "record_review_v1_outsourcing__code__reviews_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/dpdp__modules__outsourcing__ReviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record Review",
+    "tags": [
+     "vendors"
     ]
    }
   },
@@ -10256,6 +11145,416 @@
     ]
    }
   },
+  "/v1/retention/events": {
+   "get": {
+    "operationId": "list_events_v1_retention_events_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "principal_ref",
+      "required": true,
+      "schema": {
+       "title": "Principal Ref",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Events",
+    "tags": [
+     "retention-erasure"
+    ]
+   },
+   "post": {
+    "description": "Record the date a statutory retention period starts.",
+    "operationId": "add_event_v1_retention_events_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Event",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
+  "/v1/retention/events/{event_id}/void": {
+   "post": {
+    "description": "Withdraw a wrong date, or one that no longer holds because the customer came back.",
+    "operationId": "void_event_v1_retention_events__event_id__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "event_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Event Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VoidIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Event",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
+  "/v1/retention/held": {
+   "get": {
+    "description": "Data kept after an erasure because a sector rule requires it, recalculated from the dates now on record.",
+    "operationId": "list_held_v1_retention_held_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Held",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
+  "/v1/retention/held/{task_id}/release": {
+   "post": {
+    "description": "Erase data whose statutory period has ended. Refused while any rule or legal hold still applies.",
+    "operationId": "release_held_v1_retention_held__task_id__release_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Task Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Release Held",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
+  "/v1/retention/statutory": {
+   "get": {
+    "description": "Retention rules of the enabled sector packs, and how much of the data map each one covers.",
+    "operationId": "list_rules_v1_retention_statutory_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Rules",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
+  "/v1/retention/statutory/{regime}/{rule_id}": {
+   "put": {
+    "description": "Tell a rule which of your data categories it covers.",
+    "operationId": "set_categories_v1_retention_statutory__regime___rule_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "regime",
+      "required": true,
+      "schema": {
+       "title": "Regime",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "rule_id",
+      "required": true,
+      "schema": {
+       "title": "Rule Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CategoriesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Categories",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
   "/v1/rights/requests": {
    "get": {
     "operationId": "list_requests_v1_rights_requests_get",
@@ -11710,7 +13009,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/ReviewIn"
+        "$ref": "#/components/schemas/dpdp__modules__security__ReviewIn"
        }
       }
      },

@@ -1,6 +1,6 @@
 # Release notes
 
-Each version is a [GitHub release](https://github.com/dramitsinghindia/dpdp/releases). See [Upgrades](operations.md) for how to move between versions: run the migrations, then replace the API and worker containers.
+Each version is a [GitHub release](https://github.com/dr1320/dpdp/releases). See [Upgrades](operations.md) for how to move between versions: run the migrations, then replace the API and worker containers.
 
 ## What each release contains
 
@@ -8,8 +8,8 @@ Publishing a release on GitHub runs the `release` workflow, which builds these a
 
 | Package | File or location | Use it for |
 | --- | --- | --- |
-| Container image | `ghcr.io/dramitsinghindia/dpdp:<version>` (amd64 and arm64) | Docker Compose, Kubernetes, Ansible. Signed with cosign, with an SBOM and build provenance |
-| Helm chart | `dpdp-platform-<version>.tgz`, and `oci://ghcr.io/dramitsinghindia/charts/dpdp-platform` | `helm install dpdp oci://ghcr.io/dramitsinghindia/charts/dpdp-platform --version <version>` |
+| Container image | `ghcr.io/dr1320/dpdp:<version>` (amd64 and arm64) | Docker Compose, Kubernetes, Ansible. Signed with cosign, with an SBOM and build provenance |
+| Helm chart | `dpdp-platform-<version>.tgz`, and `oci://ghcr.io/dr1320/charts/dpdp-platform` | `helm install dpdp oci://ghcr.io/dr1320/charts/dpdp-platform --version <version>` |
 | Deploy kit | `dpdp-deploy-kit-<version>.tar.gz` or `.zip` | Production Compose files, nginx, Ansible playbooks, monitoring, migrations, scripts and docs, with the image already set in `.env.example`. Everything you need on a server except the image |
 | Air-gapped bundles | `dpdp-airgap-<version>-linux-amd64.tar.gz`, `...-arm64.tar.gz` | Sites with no internet: every container image plus the deploy files in one download. See [Air-gapped install](operations-guide/airgap.md) |
 | Python package | `dpdp_platform-<version>-py3-none-any.whl` and `.tar.gz` | Running the API and worker without containers (the UI is included; take the migrations from the deploy kit) |
@@ -30,6 +30,7 @@ Run the migrations before starting the new version (`012_import_renotice.sql`).
 - Live consent writes now lock the person before the audit chain. Two simultaneous first consents for one person used to fail with an error; now they queue.
 - The worker sends queued messages for up to 20 seconds a pass instead of one batch of 200, with breach and erasure notices ahead of campaigns.
 - Fix: some invalid API input returned a 500 error instead of 422 with the reason.
+- **New image and chart address.** The GitHub account is now `dr1320`, so images and charts, including 1.5 and 1.5.1, are at `ghcr.io/dr1320/...`. The deploy kit and Helm chart published with 1.5.1 still name the old address, which no longer works. Set `DPDP_IMAGE` (Compose), `dpdp_image` (Ansible) or `image.repository` (Helm) to the new one. Air-gapped bundles carry their images and are not affected.
 
 ## 1.5.1 (23 December 2026)
 

@@ -1,0 +1,212 @@
+{
+  "code": "irdai",
+  "kind": "sector",
+  "name": "India: IRDAI rules for insurers (cyber security 2026, records 2025, outsourcing 2024)",
+  "jurisdiction": "IN",
+  "reviewed": "2026-12-30",
+  "regulator": "Insurance Regulatory and Development Authority of India (IRDAI)",
+  "sources": [
+    "Information and Cyber Security Guidelines, 2026, IRDAI/GA&HR/CIR/MISC/51/4/2026 of 6 April 2026 (read only through published summaries, below)",
+    "https://www.bitscore.in/resources/irdai-cyber-security-guidelines-2026",
+    "https://bravewall.com/insights/irdai-cyber-security-guidelines-evidence",
+    "https://financialservices.gov.in/beta/sites/default/files/2025-09/1-IRDAI-Maintenance-of-Information-by-the-Regulated-Entities-and-Sharing.pdf",
+    "IRDAI (Maintenance of Information by the Regulated Entities and Sharing of Information by the Authority) Regulations, 2025",
+    "https://taxguru.in/corporate-law/irdai-master-circular-operations-allied-matters-insurers.html",
+    "Master Circular on Operations and Allied Matters of Insurers, IRDAI/PPGR/CIR/MISC/97/06/2024 of 19 June 2024 (read as reproduced by TaxGuru)",
+    "Master Guidelines on AML/CFT, 2022, IRDAI/IID/GDL/MISC/160/8/2022 of 1 August 2022, clause 19"
+  ],
+  "applies_note": "For insurers. The 10-year record rule and the cyber guidelines also reach intermediaries, whose other duties differ; use an override pack for them.",
+  "lawful_bases": [],
+  "rights": {},
+  "contacts": [
+    {
+      "role": "ciso",
+      "label": "Chief Information Security Officer, not reporting to the head of IT",
+      "ref": "Cyber Guidelines 2026",
+      "source": "summary"
+    }
+  ],
+  "breach": [
+    {
+      "recipient": "irdai",
+      "label": "Send IRDAI a copy of the incident report made to CERT-In, within the same 6 hours",
+      "ref": "Cyber Guidelines 2026",
+      "due": {
+        "hours": 6
+      },
+      "condition": "cyber_incident",
+      "source": "summary"
+    }
+  ],
+  "controls": [
+    {
+      "id": "risk_committee",
+      "label": "Information Security Risk Management Committee met",
+      "ref": "Cyber Guidelines 2026",
+      "activity": "irdai_risk_committee",
+      "every_months": 3,
+      "periodicity": "statutory",
+      "source": "summary"
+    },
+    {
+      "id": "vapt",
+      "label": "Vulnerability assessment and external penetration test of internet-facing systems by a CERT-In-empanelled auditor",
+      "ref": "Cyber Guidelines 2026",
+      "activity": "irdai_vapt",
+      "every_months": 6,
+      "periodicity": "statutory",
+      "source": "summary"
+    },
+    {
+      "id": "annual_audit",
+      "label": "Annual information security audit report sent to IRDAI with the Board's comments (within 90 days of year end, or 30 days of the audit if earlier)",
+      "ref": "Cyber Guidelines 2026",
+      "activity": "irdai_annual_audit",
+      "every_months": 12,
+      "periodicity": "statutory",
+      "source": "summary"
+    },
+    {
+      "id": "records_policy",
+      "label": "Board-approved policy on maintaining records, with its implementation plan reviewed",
+      "ref": "Maintenance of Information Regulations 2025, reg. 10",
+      "activity": "irdai_records_policy",
+      "every_months": 12,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "outsourcing_risk_review",
+      "label": "Risk Management Committee reviewed the summary of material outsourcing risks",
+      "ref": "Master Circular on Operations 2024, clause 20",
+      "activity": "irdai_outsourcing_risk_review",
+      "every_months": 12,
+      "periodicity": "statutory"
+    }
+  ],
+  "retention": [
+    {
+      "id": "policy_records",
+      "label": "Policy and other insurance records",
+      "ref": "Maintenance of Information Regulations 2025, reg. 16",
+      "categories": [
+        "policy_records",
+        "proposals",
+        "premiums",
+        "kyc",
+        "identity_documents",
+        "government_id",
+        "account_files",
+        "customer_correspondence"
+      ],
+      "years": 10,
+      "from": "policies_ended",
+      "also": [
+        "last_transaction"
+      ]
+    },
+    {
+      "id": "settled_claims",
+      "label": "Documents of settled claims, by claim amount",
+      "ref": "Maintenance of Information Regulations 2025, Schedule I, clause 8",
+      "categories": [
+        "claims"
+      ],
+      "from": "claim_settled",
+      "bands": [
+        {
+          "below": 100000,
+          "years": 3
+        },
+        {
+          "below": 1000000,
+          "years": 5
+        },
+        {
+          "below": 2000000,
+          "years": 7
+        },
+        {
+          "years": 12
+        }
+      ]
+    },
+    {
+      "id": "aml_identity",
+      "label": "Customer due diligence records, account files and business correspondence",
+      "ref": "AML/CFT Guidelines 2022, clause 19.5",
+      "categories": [
+        "kyc",
+        "identity_documents",
+        "government_id",
+        "account_files",
+        "customer_correspondence"
+      ],
+      "years": 5,
+      "from": "relationship_ended"
+    },
+    {
+      "id": "aml_transactions",
+      "label": "Records of transactions",
+      "ref": "AML/CFT Guidelines 2022, clause 19.1",
+      "categories": [
+        "transactions",
+        "payments",
+        "loan_accounts"
+      ],
+      "years": 5,
+      "from": "last_transaction"
+    }
+  ],
+  "outsourcing": {
+    "register_ref": "Master Circular on Operations 2024, clause 19",
+    "data_in_india": {
+      "kinds": [
+        "it",
+        "financial",
+        "other"
+      ],
+      "ref": "Maintenance of Information Regulations 2025, reg. 9(iii), for policy and claim records"
+    },
+    "clauses": [
+      {
+        "id": "written_agreement",
+        "label": "Legally binding written contract",
+        "ref": "Master Circular on Operations 2024, clause 18.2"
+      },
+      {
+        "id": "audit_rights",
+        "label": "Access for the insurer and its auditors to data, systems, premises and records",
+        "ref": "Master Circular on Operations 2024, clause 18.7"
+      },
+      {
+        "id": "regulator_access",
+        "label": "The same access for IRDAI",
+        "ref": "Master Circular on Operations 2024, clause 18.7"
+      },
+      {
+        "id": "confidentiality",
+        "label": "Insurer and customer data protected from unauthorised disclosure",
+        "ref": "Master Circular on Operations 2024, clause 18.4"
+      },
+      {
+        "id": "business_continuity",
+        "label": "Continuity and disaster recovery, with periodic backup tests",
+        "ref": "Master Circular on Operations 2024, clause 18.3"
+      },
+      {
+        "id": "termination_exit",
+        "label": "Termination provisions and an exit strategy",
+        "ref": "Master Circular on Operations 2024, clause 18.8"
+      }
+    ],
+    "reviews": [],
+    "not_allowed": [
+      {
+        "label": "Investment functions and NAV calculation, AML/KYC compliance (third-party KYC verification is allowed), product design, actuarial and enterprise risk functions, underwriting and claims decisions, and grievance decisions",
+        "ref": "Master Circular on Operations 2024, clause 21"
+      }
+    ]
+  },
+  "notice_elements": [],
+  "notes": "Turn on cert_in as well: the CERT-In report comes first and IRDAI gets a copy. Claims still open, repudiated or in dispute have no settlement date: place a legal hold on those."
+}

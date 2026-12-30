@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "deploy/helm/dpdp-platform/files/monitoring/grafana/dashboards"
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647", "#8a5a2b"]
+LAWS = ["dpdp", "gdpr", "uk_gdpr", "ccpa", "cert_in", "it_act_70", "rbi_bank", "irdai", "rbi_nbfc"]
 GOOD, WARN, BAD = "#1e7d4f", "#d28e05", "#b3261e"
 DS = {"type": "prometheus", "uid": "${datasource}"}
 TENANT = 'tenant=~"$tenant"'
@@ -256,7 +257,7 @@ def operations() -> dict:
           18, 8)
     b.add(timeseries("Open breach duties by law",
                      [target(f"sum by (regime) (max by (tenant, regime, recipient) (dpdp_breach_duties_open{{{TENANT}}}))",
-                             "{{regime}}")], names=["dpdp", "gdpr", "uk_gdpr", "ccpa", "cert_in", "it_act_70"]), 24, 8)
+                             "{{regime}}")], names=LAWS), 24, 8)
     b.row("Integrity")
     b.add(stat("Audit chain", f"min(max by (tenant) (dpdp_audit_chain_valid{{{TENANT}}}))",
                thresholds=[(None, BAD), (1, GOOD)],
@@ -288,7 +289,7 @@ def executive() -> dict:
     b.add(timeseries("Score by law over time",
                      [target(f"min by (regime) (max by (tenant, regime) (dpdp_compliance_score{{{TENANT}}}))",
                              "{{regime}}")], "percent",
-                     names=["dpdp", "gdpr", "uk_gdpr", "ccpa", "cert_in", "it_act_70"]), 14, 9)
+                     names=LAWS), 14, 9)
     b.add(timeseries("Overdue items over time",
                      [target(f"sum(max by (tenant, regime) (dpdp_rights_requests_overdue{{{TENANT}}}))",
                              "rights requests", "A"),

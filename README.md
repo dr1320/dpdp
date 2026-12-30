@@ -6,7 +6,7 @@ A self-hosted platform that gives a Data Fiduciary the controls and evidence the
 | --- | --- |
 | ![Compliance overview](docs/assets/screenshots/console-compliance-overview.png) | ![Privacy portal](docs/assets/screenshots/portal-choices.png) |
 
-**Documentation: https://dramitsinghindia.github.io/dpdp/** (also readable right here on GitHub in [`docs/`](docs/index.md), and as a PDF from the latest [docs workflow run](https://github.com/dramitsinghindia/dpdp/actions/workflows/docs.yml) under Artifacts).
+**Documentation: https://dr1320.github.io/dpdp/** (also readable right here on GitHub in [`docs/`](docs/index.md), and as a PDF from the latest [docs workflow run](https://github.com/dr1320/dpdp/actions/workflows/docs.yml) under Artifacts).
 
 It runs on PostgreSQL 16 and Python 3.11+, sends no telemetry, and works air-gapped. It ships a web console for the DPO team, a self-service portal for Data Principals, and a vendor attestation portal, all served by the API at `/ui/`.
 
@@ -62,7 +62,7 @@ If Docker Hub is unreachable, build with a mirror: `docker build --build-arg BAS
 
 ### Linux servers (Ansible) and air-gapped sites
 
-`deploy/ansible` installs the platform on plain Linux servers: OS hardening, NIC/NPL time sync for CERT-In, Docker, PostgreSQL 16 with a streaming replica, TLS, the production Compose stack (`deploy/compose`), migrations and daily backups. For networks with no internet, each release ships an air-gapped bundle with every image, the playbooks and an offline installer (`scripts/make_airgap_bundle.sh` builds one). Release images are built for Intel and ARM, signed with cosign, and come with an SBOM. See [Linux servers with Ansible](https://dramitsinghindia.github.io/dpdp/operations-guide/ansible/) and [Scaling](https://dramitsinghindia.github.io/dpdp/operations-guide/scaling/).
+`deploy/ansible` installs the platform on plain Linux servers: OS hardening, NIC/NPL time sync for CERT-In, Docker, PostgreSQL 16 with a streaming replica, TLS, the production Compose stack (`deploy/compose`), migrations and daily backups. For networks with no internet, each release ships an air-gapped bundle with every image, the playbooks and an offline installer (`scripts/make_airgap_bundle.sh` builds one). Release images are built for Intel and ARM, signed with cosign, and come with an SBOM. See [Linux servers with Ansible](https://dr1320.github.io/dpdp/operations-guide/ansible/) and [Scaling](https://dr1320.github.io/dpdp/operations-guide/scaling/).
 
 ### Configuration
 
@@ -97,6 +97,10 @@ Business-day and working-day counts skip weekends. Add public holidays with `DPD
 
 The packs were checked against official sources on 17 December 2026, and they will go out of date. Have counsel confirm them before you rely on them. The platform still treats anyone under 18 as a child (DPDP), which is stricter than GDPR's 13 to 16 and CCPA's 16.
 
+### RBI and IRDAI
+
+Turn on `rbi_bank`, `rbi_nbfc` or `irdai`, together with `cert_in`. Incidents get the 6-hour report to RBI (from detection, including detection at a service provider) or the copy to IRDAI. Erasures keep KYC, transaction, policy and claim records for as long as the rules require and erase the rest. The Processors page gains an outsourcing register that checks each contract against the rules. The IRDAI cyber security items were checked against published summaries only; the pack marks them. See `docs/modules/sector-rules.md`.
+
 ### CERT-In and protected systems
 
 Turn on `cert_in` and, if the Government has declared any of your systems protected, `it_act_70` on the Laws page. The Cyber security page then shows the people the rules require, every control with its last evidence and next due date, and the protected-system register.
@@ -118,7 +122,7 @@ Keys expire (default 365 days, `expires_in_days` when issuing). The console's AP
 
 ### Monitoring
 
-Every response carries `X-Request-ID` (a valid incoming one is kept), and logs are JSON lines with that id. `GET /metrics` serves Prometheus text: request counts and latency by route, consent decisions by outcome, and compliance gauges per tenant (scores, overdue requests and breach duties, the audit chain). Nothing is sent anywhere; you scrape it. An optional add-on, off by default, bundles Prometheus with alert rules and Grafana with three dashboards (executive, compliance operations, platform health) in Compose (`--profile monitoring`) and Helm (`monitoring.enabled=true`). See [Monitoring](https://dramitsinghindia.github.io/dpdp/operations-guide/monitoring/).
+Every response carries `X-Request-ID` (a valid incoming one is kept), and logs are JSON lines with that id. `GET /metrics` serves Prometheus text: request counts and latency by route, consent decisions by outcome, and compliance gauges per tenant (scores, overdue requests and breach duties, the audit chain). Nothing is sent anywhere; you scrape it. An optional add-on, off by default, bundles Prometheus with alert rules and Grafana with three dashboards (executive, compliance operations, platform health) in Compose (`--profile monitoring`) and Helm (`monitoring.enabled=true`). See [Monitoring](https://dr1320.github.io/dpdp/operations-guide/monitoring/).
 
 ### Housekeeping
 
@@ -181,7 +185,7 @@ The tests create a scratch database. They exercise RLS, triggers and grants agai
 
 ## API scopes
 
-`consent:write`, `consent:verify`, `consent:admin`, `consent:ack`, `rights:write`, `rights:admin`, `breach:report`, `breach:admin`, `breach:approve` (DPO), `lifecycle:admin`, `erasure:receipt` (processors), `vendor:admin`, `vendor:attest`, `inventory:admin`, `inventory:scan` (connectors), `governance:admin`, `governance:approve`, `audit:read` (auditors), `admin`.
+`consent:write`, `consent:verify`, `consent:admin`, `consent:ack`, `rights:write`, `rights:admin`, `breach:report`, `breach:admin`, `breach:approve` (DPO), `lifecycle:admin`, `erasure:receipt` (processors), `erasure:subject` (connectors that erase), `vendor:admin`, `vendor:attest`, `inventory:admin`, `inventory:scan` (connectors), `governance:admin`, `governance:approve`, `audit:read` (auditors), `admin`.
 
 ## Design decisions
 
@@ -195,7 +199,7 @@ The tests create a scratch database. They exercise RLS, triggers and grants agai
 
 - **Translations.** Notice and message templates ship in English and Hindi. The other 21 languages need professional translators. Publishing a notice checks that all 23 are present, or records a DPO waiver.
 - **Penetration test and legal review.** Run an independent pen test and have counsel review the notice text, the Third Schedule periods and the Board filing formats before go-live.
-- **More laws.** Brazil's LGPD, Canada's PIPEDA, Singapore's PDPA and other US state laws need their own packs. Each one is a JSON file plus tests, not a code change. HIPAA, PCI DSS and sector rules need new features as well as packs.
+- **More laws.** Brazil's LGPD, Canada's PIPEDA, Singapore's PDPA and other US state laws need their own packs. Each one is a JSON file plus tests, not a code change. HIPAA and PCI DSS need new features as well as packs. The RBI and IRDAI packs cover commercial banks, NBFCs in the middle layer and above, and insurers; small finance, payments and co-operative banks, smaller NBFCs and insurance intermediaries need their own.
 - **DigiLocker onboarding.** Register as a DigiLocker partner to get client credentials. The mock verifier is refused when `DPDP_ENV=production`.
 
 ## Licence

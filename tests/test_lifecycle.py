@@ -107,3 +107,67 @@ def test_legal_hold_also_holds_processor_copies(seeded):
     assert rel["resumed_cascades"] == [c["cascade_id"]]
     after = api.get(f"/v1/erasure/cascade/{c['cascade_id']}").json()
     assert {t["status"] for t in after["plan"]} == {"sent"}
+
+
+def _hold(api, ref, reference):
+    return api.post("/v1/legal-holds", json={"reference": reference, "reason": "civil suit", "principal_ref": ref}).json()["hold_id"]
+
+
+def test_releasing_one_hold_respects_the_other_and_then_erases(seeded):
+    api = seeded
+    api.post("/v1/consent", json=consent_body(api, ref="cust_2h"))
+    first = _hold(api, "cust_2h", "A")
+    c = api.post("/v1/erasure/cascade", json={"principal_ref": "cust_2h", "scope": {"purposes": ["marketing_email"]}}).json()
+    second = _hold(api, "cust_2h", "B")
+    url = f"/v1/erasure/cascade/{c['cascade_id']}"
+    api.post(f"/v1/legal-holds/{first}/release")
+    after = api.get(url).json()
+    assert after["status"] == "on_hold" and {(t["status"], t["exception"]["ref"]) for t in after["plan"]} == {("excepted", "B")}
+    api.post(f"/v1/legal-holds/{second}/release")
+    assert {(t["status"], t["action"]) for t in api.get(url).json()["plan"]} == {("sent", "erase")}  # not "restrict"
+
+
+def test_released_hold_keeps_what_a_policy_override_protects(seeded):
+    api = seeded
+    api.post("/v1/retention-policies", json={"code": "gst", "data_categories": ["invoices"], "basis": "statutory", "duration": "P8Y",
+                                             "statutory_overrides": [{"law": "CGST s.36", "categories": ["invoices"], "retain": "P8Y"}]})
+    api.post("/v1/consent", json=consent_body(api, ref="cust_o"))
+    hold = _hold(api, "cust_o", "A")
+    c = api.post("/v1/erasure/cascade", json={"principal_ref": "cust_o", "scope": {"purposes": ["order_fulfilment"]}}).json()
+    api.post(f"/v1/legal-holds/{hold}/release")
+    plan = {t["target"]: t for t in api.get(f"/v1/erasure/cascade/{c['cascade_id']}").json()["plan"]}
+    assert plan["system:crm-db"]["status"] == "sent"
+    assert plan["system:billing"]["status"] == "excepted" and plan["system:billing"]["exception"]["ref"] == "CGST s.36"
+
+
+def test_released_hold_does_not_skip_the_48_hour_notice(seeded):
+    api = seeded
+    api.post("/v1/consent", json=consent_body(api, ref="cust_w"))
+    hold = _hold(api, "cust_w", "A")
+    c = api.post("/v1/erasure/cascade", json={"principal_ref": "cust_w", "pre_erasure_notice": {"required": True}}).json()
+    api.post(f"/v1/legal-holds/{hold}/release")
+    after = api.get(f"/v1/erasure/cascade/{c['cascade_id']}").json()
+    assert after["status"] == "awaiting_notice" and {t["status"] for t in after["plan"]} == {"queued"}
+
+
+def test_connector_reads_the_subject_of_an_open_task_only(seeded):
+    api = seeded
+    api.post("/v1/consent", json=consent_body(api, ref="cust_s"))
+    c = api.post("/v1/erasure/cascade", json={"principal_ref": "cust_s", "scope": {"purposes": ["marketing_email"]}}).json()
+    tasks = {t["target"]: t["task_id"] for t in c["plan"]}
+    url = f"/v1/erasure/tasks/{tasks['system:crm-db']}/subject"
+    key = api.post("/v1/admin/api-clients", json={"name": "receipts-only", "scopes": ["erasure:receipt"]}).json()["api_key"]
+    assert api.c.get(url, headers={"Authorization": f"Bearer {key}"}).status_code == 403
+    r = api.get(url).json()
+    assert r["principal_ref"] == "cust_s" and r["purposes"] == ["marketing_email"]
+    assert [a["locator"] for a in r["assets"]] == ["public.customers.email"]
+    assert api.get(f"/v1/erasure/tasks/{tasks['processor:mailer-co']}/subject").status_code == 404
+    # a hold placed after the task was sent stops the connector
+    hold = api.post("/v1/legal-holds", json={"reference": "LH-9", "reason": "suit", "principal_ref": "cust_s"}).json()
+    assert api.get(url).json()["title"] == "legal_hold_applies"
+    api.post(f"/v1/legal-holds/{hold['hold_id']}/release")
+    assert api.get(url).status_code == 200
+    api.post("/v1/erasure/receipts", json={"task_id": tasks["system:crm-db"], "result": "erased",
+                                           "completed_at": datetime.now(UTC).isoformat()})
+    assert api.get(url).json()["title"] == "task_not_open"
+    assert len(api.get("/v1/audit/events", params={"action": "erasure.subject.read"}).json()) == 2

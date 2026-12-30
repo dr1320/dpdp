@@ -10,6 +10,9 @@ Each law is a JSON **rule pack** in `dpdp/regimes/`. The code only interprets pa
 | `ccpa` | privacy | [California CCPA/CPRA](ccpa.md) |
 | `cert_in` | security | [CERT-In Directions 2022](cert_in.md) |
 | `it_act_70` | security | [IT Act s.70 protected systems](it_act_70.md) |
+| `rbi_bank` | sector | [RBI rules for commercial banks](rbi_bank.md) |
+| `rbi_nbfc` | sector | [RBI rules for NBFCs](rbi_nbfc.md) |
+| `irdai` | sector | [IRDAI rules for insurers](irdai.md) |
 
 The pages for each pack are **generated from the pack files**, so they always match what the platform does.
 
@@ -18,16 +21,19 @@ The pages for each pack are **generated from the pack files**, so they always ma
 | Key | Meaning |
 | --- | --- |
 | `code`, `name`, `jurisdiction`, `regulator` | Identity |
-| `kind` | `privacy` (has rights) or `security` (controls only) |
+| `kind` | `privacy` (has rights), `security` (controls only) or `sector` (a financial regulator's rules: controls, record keeping, outsourcing) |
 | `reviewed`, `sources` | When the pack was last checked, and against what |
 | `lawful_bases`, `basis_note_required` | Legal bases purposes may use |
 | `rights` | Request type to `{label, ref, deadline, extension, ack}` |
 | `breach` | Duties: `{recipient, label, ref, due, condition}` |
 | `notice_elements` | Checklist for privacy notices |
-| `contacts`, `controls` | Security packs: required roles and recurring controls |
+| `contacts`, `controls` | Security and sector packs: required roles and recurring controls |
+| `retention` | Sector packs: `{id, label, ref, categories, years or bands, from, also}`, records an erasure must keep |
+| `outsourcing` | Sector packs: contract clauses, reviews and what may not be outsourced |
+| `source: summary` | On a role, control or duty: read in a published summary, not the regulator's text |
 | `roll_to_working_day`, `pause_for_clarification`, `honours_gpc`, `log_retention_days`, `child_age` | Law-specific switches |
 
-Durations are written as `{"days": 45}`, `{"months": 1}`, `{"business_days": 15}`, `{"hours": 72}`, `{"rule": "without_undue_delay"}` (no fixed clock), or `{"days": 15, "from": "principals_notified"}` (starts when another duty is done).
+Durations are written as `{"days": 45}`, `{"months": 1}`, `{"business_days": 15}`, `{"hours": 72}`, `{"rule": "without_undue_delay"}` (no fixed clock), `{"hours": 6, "from": "detected_at"}` (counted from detection instead of awareness), or `{"days": 15, "from": "principals_notified"}` (starts when another duty is done).
 
 ## How dates are counted
 

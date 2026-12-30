@@ -35,6 +35,7 @@
 | `POST` | `/v1/breaches/{incident_id}/intimations/{intimation_id}/approve` | Approve Intimation |
 | `POST` | `/v1/breaches/{incident_id}/intimations/{intimation_id}/send` | Send Intimation |
 | `POST` | `/v1/breaches/{incident_id}/obligations/{obligation_id}` | Complete Duty |
+| `GET` | `/v1/breaches/{incident_id}/sector-report` | The facts for the reports to RBI (DAKSH) or IRDAI, gathered from the incident record. |
 
 ## consent
 
@@ -170,10 +171,18 @@
 | `GET` | `/v1/erasure/cascades` | List Cascades |
 | `GET` | `/v1/erasure/journal` | Replayed by every system after a backup restore, before it goes live (scripts/replay_erasures.py). |
 | `POST` | `/v1/erasure/receipts` | Erasure Receipt |
+| `GET` | `/v1/erasure/tasks/{task_id}/subject` | For connectors: whose record an open erasure task concerns, and which fields. Answers only while the task waits for |
 | `GET` | `/v1/legal-holds` | List Holds |
 | `POST` | `/v1/legal-holds` | Place Hold |
 | `POST` | `/v1/legal-holds/{hold_id}/release` | Release Hold |
 | `POST` | `/v1/retention-policies` | Create Policy |
+| `GET` | `/v1/retention/events` | List Events |
+| `POST` | `/v1/retention/events` | Record the date a statutory retention period starts. |
+| `POST` | `/v1/retention/events/{event_id}/void` | Withdraw a wrong date, or one that no longer holds because the customer came back. |
+| `GET` | `/v1/retention/held` | Data kept after an erasure because a sector rule requires it, recalculated from the dates now on record. |
+| `POST` | `/v1/retention/held/{task_id}/release` | Erase data whose statutory period has ended. Refused while any rule or legal hold still applies. |
+| `GET` | `/v1/retention/statutory` | Retention rules of the enabled sector packs, and how much of the data map each one covers. |
+| `PUT` | `/v1/retention/statutory/{regime}/{rule_id}` | Tell a rule which of your data categories it covers. |
 
 ## rights
 
@@ -220,6 +229,12 @@
 | `GET` | `/v1/inventory/ropa` | Record of Processing Activities generated from purposes, assets, processors and retention. |
 | `POST` | `/v1/inventory/scan-findings` | Connectors push metadata-only findings; confident ones auto-create or refresh assets. |
 | `POST` | `/v1/inventory/systems` | Create System |
+| `GET` | `/v1/outsourcing` | The register: every arrangement, its last reviews and what the enabled rules still ask of it. |
+| `POST` | `/v1/outsourcing` | Add Arrangement |
+| `GET` | `/v1/outsourcing/clauses` | Contract clauses the enabled packs ask for, and what they say may not be outsourced. |
+| `PATCH` | `/v1/outsourcing/{code}` | Update an arrangement, or close it with ended_on. Every change goes to the audit log. |
+| `GET` | `/v1/outsourcing/{code}/reviews` | List Reviews |
+| `POST` | `/v1/outsourcing/{code}/reviews` | Record a review, audit or exit test. A failed one does not reset the clock. |
 | `GET` | `/v1/processors` | List Processors |
 | `POST` | `/v1/processors` | Create Processor |
 | `POST` | `/v1/processors/{code}/dpas` | Add Dpa |

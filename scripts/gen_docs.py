@@ -30,8 +30,45 @@ def _dur(d: dict | None) -> str:
         if k in d:
             n = d[k]
             s = f"{n} {unit}{'s' if n != 1 else ''}"
+            if d.get("from") == "detected_at":
+                return s + " from detection"
             return s + (f" after {d['from'].replace('_', ' ')}" if d.get("from", "aware_at") != "aware_at" else "")
     return d.get("rule", "").replace("_", " ")
+
+
+def _mark(x: dict) -> str:
+    """Rules read only in a published summary, not in the regulator's own text."""
+    return " †" if x.get("source") == "summary" else ""
+
+
+def sector_sections(p: dict) -> list[str]:
+    out: list[str] = []
+    if p.get("retention"):
+        out += ["## Records to keep", "", "| Rule | Records | Reference | Kept for | Starts when | Data categories (default names) |",
+                "| --- | --- | --- | --- | --- | --- |"]
+        for r in p["retention"]:
+            if "bands" in r:
+                low, parts = 0, []
+                for b in r["bands"]:
+                    parts.append(f"{b['years']} years " + (f"below Rs {b['below']:,}" if "below" in b else f"from Rs {low:,}"))
+                    low = b.get("below", low)
+                period = "; ".join(parts)
+            else:
+                period = f"{r['years']} years"
+            start = " and ".join(e.replace("_", " ") for e in [r["from"], *r.get("also", [])])
+            out.append(f"| `{r['id']}` | {r['label']} | {r['ref']} | {period} | {start}{', whichever is later' if r.get('also') else ''} | "
+                       f"{', '.join(f'`{c}`' for c in r['categories'])} |")
+        out.append("")
+    if p.get("outsourcing"):
+        o = p["outsourcing"]
+        out += ["## Outsourcing", "", f"Register: {o['register_ref']}.", "", "| Contract clause | Applies to | Reference |", "| --- | --- | --- |"]
+        out += [f"| {c['label']} (`{c['id']}`) | {', '.join(c.get('kinds', ['all']))} | {c['ref']} |" for c in o["clauses"]]
+        if o["reviews"]:
+            out += ["", "| Review | Applies to | How often | Reference |", "| --- | --- | --- | --- |"]
+            out += [f"| {r['label']} | {', '.join(r.get('kinds', ['all']))} | every {r['every_months']} months"
+                    f"{' (suggested)' if r['periodicity'] == 'recommended' else ''} | {r['ref']} |" for r in o["reviews"]]
+        out += ["", *[f"May not be outsourced: {n['label']} ({n['ref']})." for n in o["not_allowed"]], ""]
+    return out
 
 
 def law_page(p: dict) -> str:
@@ -62,7 +99,7 @@ def law_page(p: dict) -> str:
             out += [p["applies_note"], ""]
         if p.get("contacts"):
             out += ["## People the rules require", "", "| Role code | Role | Reference |", "| --- | --- | --- |"]
-            out += [f"| `{c['role']}` | {c['label']} | {c['ref']} |" for c in p["contacts"]]
+            out += [f"| `{c['role']}` | {c['label']}{_mark(c)} | {c['ref']} |" for c in p["contacts"]]
             out.append("")
         if p.get("controls"):
             out += ["## Controls", "", "| Control | Reference | Evidence activity | How often |", "| --- | --- | --- | --- |"]
@@ -70,8 +107,9 @@ def law_page(p: dict) -> str:
                 often = (f"every {c['every_months']} months" + (" (suggested)" if c.get("periodicity") == "recommended" else "")
                          if c.get("every_months") else "on every change")
                 per = " per protected system" if c.get("per_system") else ""
-                out.append(f"| {c['label']} | {c['ref']} | `{c['activity']}` | {often}{per} |")
+                out.append(f"| {c['label']}{_mark(c)} | {c['ref']} | `{c['activity']}` | {often}{per} |")
             out.append("")
+        out += sector_sections(p)
         if p.get("incident_categories"):
             out += ["## Incident types (Annexure I)", ""] + [f"{i}. {c}" for i, c in enumerate(p["incident_categories"], 1)] + [""]
         if p.get("log_retention_days"):
@@ -80,8 +118,10 @@ def law_page(p: dict) -> str:
             out += [p["notes"], ""]
     out += ["## Breach and incident duties", "", "| Recipient | Duty | Reference | Due | When |", "| --- | --- | --- | --- | --- |"]
     for b in p["breach"]:
-        out.append(f"| `{b['recipient']}` | {b['label']} | {b.get('ref', '')} | {_dur(b['due'])} | "
+        out.append(f"| `{b['recipient']}` | {b['label']}{_mark(b)} | {b.get('ref', '')} | {_dur(b['due'])} | "
                    f"{(b.get('condition') or 'always').replace('_', ' ')} |")
+    if any(_mark(x) for x in [*p.get("contacts", []), *p.get("controls", []), *p["breach"]]):
+        out += ["", "† Checked against published summaries, not the regulator's own text. Have counsel confirm it before you rely on it."]
     if p.get("notice_elements"):
         out += ["", "## Notice checklist", ""] + [f"- {n['text']} ({n['ref']})" for n in p["notice_elements"]]
     out += ["", "## Sources", ""] + [f"- <{s}>" if s.startswith("http") else f"- {s}" for s in p["sources"]]

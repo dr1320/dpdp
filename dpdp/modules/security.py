@@ -6,6 +6,8 @@
   with the Government notification for each, documented authorised personnel reviewed yearly, and evidence of each
   recurring control (V/T/R analysis, validation every two years, audits, crisis plan) with what is due next.
 
+Sector packs (rbi_bank, rbi_nbfc, irdai) add their own recurring controls and a CISO to the same compliance view.
+
 These packs are turned on like any law (PUT /v1/admin/regimes with "cert_in" and/or "it_act_70"). Incidents in the
 breach module then get a 6-hour CERT-In duty and, when they touch a protected system, an NCIIPC duty.
 """
@@ -27,7 +29,6 @@ from dpdp.core.auth import Caller, require
 from dpdp.core.errors import Problem
 
 router = APIRouter(prefix="/v1/security", tags=["security"])
-SECURITY_PACKS = ("cert_in", "it_act_70")
 READ = require("security:admin", "breach:admin", "audit:read")
 WRITE = require("security:admin")
 
@@ -197,8 +198,9 @@ def review(code: str, body: ReviewIn, caller: Caller = Depends(WRITE)):
 
 
 # ------------------------------------------------------------------ control evidence
-def _activity_regime(activity: str) -> str | None:
-    for code in SECURITY_PACKS:
+def _activity_regime(cur: Cursor, tid, activity: str) -> str | None:
+    """The pack an activity is evidence for: an enabled one first, because two packs can share an activity."""
+    for code in [*_enabled(cur, tid), *(c for c in regimes.packs() if not regimes.is_privacy(c))]:
         if any(c["activity"] == activity for c in regimes.get(code).get("controls", [])):
             return code
     return None
@@ -232,13 +234,13 @@ class ActivityIn(BaseModel):
 
 @router.post("/activities", status_code=201)
 def record_activity(body: ActivityIn, caller: Caller = Depends(WRITE)):
-    regime = _activity_regime(body.activity)
-    if not regime:
-        raise Problem(422, "unknown_activity", body.activity)
     if body.performed_at > datetime.now(UTC) + timedelta(minutes=5):
         raise Problem(422, "future_date")
     tid = caller.tenant_id
     with db.tx(tid, caller.actor) as cur:
+        regime = _activity_regime(cur, tid, body.activity)
+        if not regime:
+            raise Problem(422, "unknown_activity", body.activity)
         sid = _system(cur, tid, body.system_code)["system_id"] if body.system_code else None
         return _record(cur, tid, regime, body.activity, sid, body.performed_at, body.summary, body.outcome,
                        body.evidence_ref, body.evidence_sha256, body.details, caller.actor)
@@ -300,7 +302,7 @@ def compliance_data(cur: Cursor, tid) -> dict:
                                  "last_done": last.get((c["activity"], sid)), "next_due": due, "status": st})
         roles = [{"role": r["role"], "label": r["label"], "ref": r["ref"], "holder": contacts.get(r["role"])}
                  for r in p.get("contacts", [])]
-        out.append({"regime": code, "name": p["name"], "regulator": p["regulator"], "reviewed": p["reviewed"],
+        out.append({"regime": code, "kind": p["kind"], "name": p["name"], "regulator": p["regulator"], "reviewed": p["reviewed"],
                     "contacts": roles, "controls": controls,
                     "gaps": sum(1 for r in roles if not r["holder"]) + sum(1 for c in controls if c["status"] in
                                                                           ("missing", "overdue"))})
@@ -369,3 +371,23 @@ def cert_in_facts(cur: Cursor, tid, inc: dict) -> dict:
             "actions_taken": inc["mitigation"], "root_cause": inc["root_cause"],
             "note": "Facts gathered for the report. Submit them in the format currently published on cert-in.org.in; "
                     "send what is known within 6 hours and the rest later."}
+
+
+def sector_facts(cur: Cursor, tid, inc: dict, duties: list[dict]) -> dict:
+    t = cur.execute("SELECT legal_name FROM core.tenants WHERE tenant_id=%s", (tid,)).fetchone()
+    ciso = cur.execute("""SELECT name, designation, email, phone FROM security.contacts WHERE tenant_id=%s
+                          AND role='ciso' AND ended_at IS NULL""", (tid,)).fetchone()
+    provider = cur.execute("SELECT code, legal_name FROM vendor.processors WHERE processor_id=%s",
+                           (inc["processor_id"],)).fetchone() if inc["processor_id"] else None
+    outsourced = cur.execute("""SELECT code, activity, kind, material FROM vendor.outsourcing WHERE tenant_id=%s AND processor_id=%s
+                                AND ended_on IS NULL ORDER BY code""", (tid, inc["processor_id"])).fetchall() if provider else []
+    return {"organisation": t["legal_name"], "ciso": ciso, "reference_no": inc["reference_no"], "is_drill": inc["is_drill"],
+            "duties": [{k: d[k] for k in ("regime", "recipient", "label", "ref", "due_at", "due_rule", "status", "note")} for d in duties],
+            "detected_at": inc["detected_at"], "noticed_at": inc["aware_at"],
+            "occurred_from": inc["occurred_from"], "occurred_to": inc["occurred_to"],
+            "description": inc["title"], "incident_type": inc["cyber_category"], "nature": inc["nature"], "severity": inc["severity"],
+            "affected_systems": inc["locations"], "customers_affected_est": inc["affected_principals_est"],
+            "data_categories": inc["data_categories"], "service_provider": provider, "outsourced_activities": outsourced,
+            "actions_taken": inc["mitigation"], "root_cause": inc["root_cause"],
+            "note": "Facts gathered for the report. RBI: file on DAKSH in its current form. IRDAI: send a copy of the CERT-In report. "
+                    "Send what is known in time and add the rest later."}

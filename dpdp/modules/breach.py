@@ -52,7 +52,8 @@ def triage(nature: str, categories: list[str], affected: int | None, children: b
 
 class IncidentIn(BaseModel):
     title: str
-    detected_at: datetime
+    detected_at: datetime = Field(description="First detection, by you or by the service provider that was attacked. "
+                                              "RBI's 6 hours run from here")
     aware_at: datetime
     occurred_from: datetime | None = None
     occurred_to: datetime | None = None
@@ -139,7 +140,8 @@ def report_incident(body: IncidentIn, caller: Caller = Depends(require("breach:a
 
 def _create_duties(cur: Cursor, tid, inc: dict, codes: list[str]) -> None:
     """One row per notification duty of each enabled law (GDPR Art. 33, CCPA 1798.82, ...)."""
-    for d in regimes.breach_duties(codes, inc["aware_at"], inc["protected_system_codes"]):
+    for d in regimes.breach_duties(codes, inc["aware_at"], inc["protected_system_codes"], inc["detected_at"],
+                                   inc["processor_id"] is not None):
         due = inc["report_due_effective_at"] if (d["regime"], d["recipient"]) == ("dpdp", "regulator") else d["due_at"]
         row = cur.execute("""INSERT INTO breach.obligations (tenant_id, incident_id, regime, recipient, label, ref, condition,
                                                              due_at, due_rule)
@@ -152,7 +154,7 @@ def _create_duties(cur: Cursor, tid, inc: dict, codes: list[str]) -> None:
 
 def _schedule_duty(cur: Cursor, tid, obligation_id, due: datetime) -> None:
     now = datetime.now(UTC)
-    for hrs_before in (24, 0):
+    for hrs_before in (24, 2, 0):  # 2: the only warning a 6-hour duty can give
         at = due - timedelta(hours=hrs_before)
         if at > now:
             events.schedule(cur, tid, "breach.duty", obligation_id, at, {"hours_left": hrs_before})
@@ -530,6 +532,20 @@ def cert_in_report(incident_id: uuid.UUID, caller: Caller = Depends(require("bre
         if not inc:
             raise Problem(404, "incident_not_found")
         return security.cert_in_facts(cur, caller.tenant_id, inc)
+
+
+@router.get("/{incident_id}/sector-report")
+def sector_report(incident_id: uuid.UUID, caller: Caller = Depends(require("breach:admin", "security:admin", "audit:read"))):
+    """The facts for the reports to RBI (DAKSH) or IRDAI, gathered from the incident record."""
+    from dpdp.modules import security
+    with db.tx(caller.tenant_id, caller.actor) as cur:
+        inc = cur.execute("SELECT * FROM breach.incidents WHERE incident_id=%s", (incident_id,)).fetchone()
+        if not inc:
+            raise Problem(404, "incident_not_found")
+        duties = [d for d in _duties(cur, incident_id) if regimes.get(d["regime"]).get("kind") == "sector"]
+        if not duties:
+            raise Problem(409, "no_sector_duties", "no RBI or IRDAI rules were on when this incident was recorded")
+        return security.sector_facts(cur, caller.tenant_id, inc, duties)
 
 
 @router.get("/{incident_id}/drill-report")
