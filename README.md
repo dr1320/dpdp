@@ -97,6 +97,10 @@ Business-day and working-day counts skip weekends. Add public holidays with `DPD
 
 The packs were checked against official sources on 17 December 2026, and they will go out of date. Have counsel confirm them before you rely on them. The platform still treats anyone under 18 as a child (DPDP), which is stricter than GDPR's 13 to 16 and CCPA's 16.
 
+### RBI and IRDAI
+
+Turn on `rbi_bank`, `rbi_nbfc` or `irdai`, together with `cert_in`. Incidents get the 6-hour report to RBI (from detection, including detection at a service provider) or the copy to IRDAI. Erasures keep KYC, transaction, policy and claim records for as long as the rules require and erase the rest. The Processors page gains an outsourcing register that checks each contract against the rules. The IRDAI cyber security items were checked against published summaries only; the pack marks them. See `docs/modules/sector-rules.md`.
+
 ### CERT-In and protected systems
 
 Turn on `cert_in` and, if the Government has declared any of your systems protected, `it_act_70` on the Laws page. The Cyber security page then shows the people the rules require, every control with its last evidence and next due date, and the protected-system register.
@@ -195,7 +199,7 @@ The tests create a scratch database. They exercise RLS, triggers and grants agai
 
 - **Translations.** Notice and message templates ship in English and Hindi. The other 21 languages need professional translators. Publishing a notice checks that all 23 are present, or records a DPO waiver.
 - **Penetration test and legal review.** Run an independent pen test and have counsel review the notice text, the Third Schedule periods and the Board filing formats before go-live.
-- **More laws.** Brazil's LGPD, Canada's PIPEDA, Singapore's PDPA and other US state laws need their own packs. Each one is a JSON file plus tests, not a code change. HIPAA, PCI DSS and sector rules need new features as well as packs.
+- **More laws.** Brazil's LGPD, Canada's PIPEDA, Singapore's PDPA and other US state laws need their own packs. Each one is a JSON file plus tests, not a code change. HIPAA and PCI DSS need new features as well as packs. The RBI and IRDAI packs cover commercial banks, NBFCs in the middle layer and above, and insurers; small finance, payments and co-operative banks, smaller NBFCs and insurance intermediaries need their own.
 - **DigiLocker onboarding.** Register as a DigiLocker partner to get client credentials. The mock verifier is refused when `DPDP_ENV=production`.
 
 ## Legal note

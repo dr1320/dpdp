@@ -1,0 +1,251 @@
+{
+  "code": "rbi_nbfc",
+  "kind": "sector",
+  "name": "India: RBI rules for NBFCs in the middle layer and above (cyber security 2026, outsourcing 2025, KYC records 2025)",
+  "jurisdiction": "IN",
+  "reviewed": "2026-12-30",
+  "regulator": "Reserve Bank of India (RBI)",
+  "sources": [
+    "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13592",
+    "Reserve Bank of India (Non-Banking Financial Companies – Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026, RBI/DoS/2026-27/461 of 31 July 2026",
+    "https://taxguru.in/rbi/rbi-non-banking-financial-companies-managing-risks-outsourcing-directions-2025.html",
+    "Reserve Bank of India (Non-Banking Financial Companies – Managing Risks in Outsourcing) Directions, 2025, RBI/DOR/2025-26/363 of 28 November 2025 (read as reproduced by TaxGuru)",
+    "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/361MD1E2F8EA063454AD5AFA1D02A1BA5ACA7.PDF",
+    "Reserve Bank of India (Non-Banking Financial Companies – Know Your Customer) Directions, 2025, RBI/DOR/2025-26/361 of 28 November 2025, updated to 29 December 2025"
+  ],
+  "applies_note": "For NBFCs in the middle, upper and top layers. Base-layer NBFCs with assets of Rs 500 crore or more also report incidents within 6 hours (Cyber Directions, para 28) but follow Chapter IV for controls, and the IT outsourcing chapter does not apply to them. Smaller base-layer NBFCs and core investment companies follow Chapter III. Use an override pack for those. Housing finance companies report incidents to NHB, not RBI.",
+  "lawful_bases": [],
+  "rights": {},
+  "contacts": [
+    {
+      "role": "ciso",
+      "label": "Chief Information Security Officer",
+      "ref": "Cyber Directions 2026, para 82"
+    }
+  ],
+  "breach": [
+    {
+      "recipient": "rbi",
+      "label": "Report the cyber incident to RBI on the DAKSH platform within 6 hours of detection. If a service provider was attacked, the 6 hours run from the provider's detection",
+      "ref": "Cyber Directions 2026, para 141; Outsourcing Directions 2025, para 61",
+      "due": {
+        "hours": 6,
+        "from": "detected_at"
+      },
+      "condition": "cyber_incident"
+    },
+    {
+      "recipient": "rbi_outsourcing",
+      "label": "Tell RBI immediately about the security breach or leak of confidential customer information at the service provider",
+      "ref": "Outsourcing Directions 2025, para 28 and 69(iii)",
+      "due": {
+        "rule": "immediately"
+      },
+      "condition": "involves_processor"
+    }
+  ],
+  "controls": [
+    {
+      "id": "policy_review",
+      "label": "Board-approved technology and cyber security frameworks reviewed",
+      "ref": "Cyber Directions 2026, para 6",
+      "activity": "rbi_policy_review",
+      "every_months": 12,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "it_strategy_committee",
+      "label": "IT Strategy Committee met",
+      "ref": "Cyber Directions 2026, para 72",
+      "activity": "rbi_it_strategy_committee",
+      "every_months": 3,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "ciso_review",
+      "label": "CISO's cyber risk and preparedness review presented to the Board or its committee",
+      "ref": "Cyber Directions 2026, para 82(7)",
+      "activity": "rbi_ciso_review",
+      "every_months": 3,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "risk_policy_review",
+      "label": "Risk management policy reviewed for IT risks",
+      "ref": "Cyber Directions 2026, para 94",
+      "activity": "rbi_risk_policy_review",
+      "every_months": 12,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "vulnerability_assessment",
+      "label": "Vulnerability assessment of critical and customer-facing DMZ systems",
+      "ref": "Cyber Directions 2026, para 121",
+      "activity": "rbi_vulnerability_assessment",
+      "every_months": 6,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "penetration_test",
+      "label": "Penetration test of critical and customer-facing DMZ systems",
+      "ref": "Cyber Directions 2026, para 121",
+      "activity": "rbi_penetration_test",
+      "every_months": 12,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "dr_drill",
+      "label": "Disaster recovery drill for critical systems",
+      "ref": "Cyber Directions 2026, para 129",
+      "activity": "rbi_dr_drill",
+      "every_months": 6,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "audit_policy_review",
+      "label": "Information systems audit policy reviewed by the Audit Committee",
+      "ref": "Cyber Directions 2026, para 150",
+      "activity": "rbi_audit_policy_review",
+      "every_months": 12,
+      "periodicity": "statutory"
+    },
+    {
+      "id": "crisis_plan_review",
+      "label": "Cyber Crisis Management Plan in place and reviewed",
+      "ref": "Cyber Directions 2026, para 84",
+      "activity": "rbi_crisis_plan_review",
+      "every_months": 12,
+      "periodicity": "recommended"
+    },
+    {
+      "id": "outsourcing_board_review",
+      "label": "Record of material outsourcing reviewed by the Board or Risk Management Committee",
+      "ref": "Outsourcing Directions 2025, para 36",
+      "activity": "rbi_outsourcing_board_review",
+      "every_months": 6,
+      "periodicity": "statutory"
+    }
+  ],
+  "retention": [
+    {
+      "id": "kyc_identity",
+      "label": "Customer identification records, account files and business correspondence",
+      "ref": "KYC Directions 2025, para 47(2)",
+      "categories": [
+        "kyc",
+        "identity_documents",
+        "government_id",
+        "account_files",
+        "customer_correspondence"
+      ],
+      "years": 5,
+      "from": "relationship_ended"
+    },
+    {
+      "id": "transactions",
+      "label": "Records of transactions, domestic and international",
+      "ref": "KYC Directions 2025, para 47(1)",
+      "categories": [
+        "transactions",
+        "payments",
+        "loan_accounts"
+      ],
+      "years": 5,
+      "from": "last_transaction"
+    }
+  ],
+  "outsourcing": {
+    "register_ref": "Outsourcing Directions 2025, para 36, 64(2) and 82",
+    "notice_under_hours": 6,
+    "notice_ref": "Outsourcing Directions 2025, para 61",
+    "data_in_india": {
+      "kinds": [
+        "it"
+      ],
+      "ref": "Outsourcing Directions 2025, para 74(vi)"
+    },
+    "clauses": [
+      {
+        "id": "written_agreement",
+        "label": "Written agreement, vetted by legal counsel",
+        "ref": "Outsourcing Directions 2025, chapters III and IV"
+      },
+      {
+        "id": "audit_rights",
+        "label": "Right to audit the provider and its subcontractors",
+        "ref": "Outsourcing Directions 2025, para 37 and 76"
+      },
+      {
+        "id": "regulator_access",
+        "label": "RBI's right to inspect the provider and its records",
+        "ref": "Outsourcing Directions 2025, chapters III and IV"
+      },
+      {
+        "id": "confidentiality",
+        "label": "Confidentiality and security of customer information, with liability for a breach",
+        "ref": "Outsourcing Directions 2025, chapters III and IV"
+      },
+      {
+        "id": "subcontracting_consent",
+        "label": "Prior approval before the provider subcontracts",
+        "ref": "Outsourcing Directions 2025, chapters III and IV"
+      },
+      {
+        "id": "business_continuity",
+        "label": "Business continuity commitments",
+        "ref": "Outsourcing Directions 2025, chapters III and IV"
+      },
+      {
+        "id": "termination_exit",
+        "label": "Termination rights and support for an orderly exit",
+        "ref": "Outsourcing Directions 2025, para 41-43 and 84-88"
+      },
+      {
+        "id": "incident_reporting",
+        "label": "Provider reports cyber incidents without undue delay, in time for the 6-hour report to RBI",
+        "ref": "Outsourcing Directions 2025, para 61",
+        "kinds": [
+          "it"
+        ]
+      },
+      {
+        "id": "data_in_india",
+        "label": "Data stored only in India, as the rules that apply to it require",
+        "ref": "Outsourcing Directions 2025, para 74(vi)",
+        "kinds": [
+          "it"
+        ]
+      }
+    ],
+    "reviews": [
+      {
+        "kind": "review",
+        "label": "Provider's financial and operational condition reviewed",
+        "every_months": 12,
+        "kinds": [
+          "financial"
+        ],
+        "periodicity": "statutory",
+        "ref": "Outsourcing Directions 2025, para 38"
+      },
+      {
+        "kind": "review",
+        "label": "Provider reviewed (the rule leaves the interval to your risk assessment)",
+        "every_months": 12,
+        "kinds": [
+          "it"
+        ],
+        "periodicity": "recommended",
+        "ref": "Outsourcing Directions 2025, para 80"
+      }
+    ],
+    "not_allowed": [
+      {
+        "label": "Core management functions, including internal audit, the compliance function and decisions such as sanctioning loans or determining KYC compliance",
+        "ref": "Outsourcing Directions 2025, para 15"
+      }
+    ]
+  },
+  "notice_elements": [],
+  "notes": "Turn on cert_in as well: RBI's report does not replace CERT-In's. The platform does not file on DAKSH; it keeps the clock, gathers the facts and records the reference you enter."
+}

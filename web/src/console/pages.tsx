@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, qs } from "../api";
 import { Badge, Err, Field, Table, download, fmt, fmtDate, useAction, useLoad } from "../ui";
+import { OutsourcingRegister, StatutoryRetention } from "./sector";
 
 // ------------------------------------------------------------------ dashboard
 export function Dashboard() {
@@ -147,7 +148,7 @@ export function Breaches() {
         <form onSubmit={create}>
           <Field label="Title"><input required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <div className="row">
-            <Field label="Detected at"><input type="datetime-local" value={f.detected_at} onChange={(e) => setF({ ...f, detected_at: e.target.value })} /></Field>
+            <Field label="Detected at (by you or your provider)"><input type="datetime-local" value={f.detected_at} onChange={(e) => setF({ ...f, detected_at: e.target.value })} /></Field>
             <Field label="Aware at (clock starts)"><input type="datetime-local" value={f.aware_at} onChange={(e) => setF({ ...f, aware_at: e.target.value })} /></Field>
             <Field label="Nature"><select value={f.nature} onChange={(e) => setF({ ...f, nature: e.target.value })}>{["unauthorised_access", "unauthorised_disclosure", "loss", "alteration", "destruction", "unavailability"].map((n) => <option key={n}>{n}</option>)}</select></Field>
           </div>
@@ -233,6 +234,7 @@ export function BreachDetail() {
           {x.is_drill && <button className="secondary" onClick={() => a.run(async () => download(`${x.reference_no}-drill-report.json`, JSON.stringify(await api.get(`/v1/breaches/${id}/drill-report`), null, 2)))}>Drill report</button>}
           <button className="secondary" disabled={a.busy} onClick={() => { const r = x.clock.detailed_report_sent_at ? "" : prompt("No detailed report filed. Why is this being closed? (at least 20 characters)"); if (r !== null) act(() => api.patch(`/v1/breaches/${id}`, r ? { status: "closed", dismissed_reason: r } : { status: "closed" })); }}>Close incident</button>
           {x.obligations?.some((o: any) => o.regime === "cert_in") && <button className="secondary" onClick={() => a.run(async () => download(`${x.reference_no}-cert-in-facts.json`, JSON.stringify(await api.get(`/v1/breaches/${id}/cert-in-report`), null, 2)))}>CERT-In report facts</button>}
+          {x.obligations?.some((o: any) => /^(rbi_|irdai)/.test(o.regime)) && <button className="secondary" onClick={() => a.run(async () => download(`${x.reference_no}-sector-facts.json`, JSON.stringify(await api.get(`/v1/breaches/${id}/sector-report`), null, 2)))}>RBI / IRDAI report facts</button>}
           <button className="secondary" onClick={() => a.run(async () => download(`${x.reference_no}-evidence.json`, JSON.stringify(await api.get(`/v1/breaches/${id}/evidence-pack`), null, 2)))}>Evidence pack</button>
         </div>
         {x.extensions.map((e: any) => <p key={e.extension_id}>Extension to {fmt(e.requested_until)}: <Badge v={e.board_decision} />
@@ -314,6 +316,7 @@ export function Erasure() {
           <button disabled={a.busy}>Place hold</button>
         </form>
       </div>
+      <StatutoryRetention onChange={c.reload} />
     </>
   );
 }
@@ -384,6 +387,7 @@ export function Vendors() {
         </form>
         {links && <><p>Send each processor its single-use link:</p><Table rows={links} cols={[["Processor", (l: any) => l.processor], ["Link", (l: any) => <span className="mono">{l.url}</span>]]} /></>}
       </div>
+      {v.data && <OutsourcingRegister processors={v.data} />}
     </>
   );
 }
@@ -508,19 +512,25 @@ export function Laws() {
         ["", (p: any) => enabled[0] === p.code ? <Badge v="active" label="default" /> : enabled.includes(p.code) && <button className="secondary" disabled={a.busy} onClick={() => makeDefault(p.code)}>Make default</button>]]} /></div>
       {pack.data && <div className="card">
         <h3>{pack.data.name}</h3>
-        <p className="muted">Regulator: {pack.data.regulator}. Legal bases: {pack.data.lawful_bases.join(", ")}.{pack.data.honours_gpc ? " Honours Global Privacy Control." : ""}{pack.data.pause_for_clarification ? " The clock can pause while waiting for information." : ""}</p>
+        <p className="muted">Regulator: {pack.data.regulator}. {pack.data.lawful_bases.length > 0 && `Legal bases: ${pack.data.lawful_bases.join(", ")}.`}{pack.data.honours_gpc ? " Honours Global Privacy Control." : ""}{pack.data.pause_for_clarification ? " The clock can pause while waiting for information." : ""}</p>
         {pack.data.child_age_note && <p className="muted">{pack.data.child_age_note}</p>}
-        {pack.data.kind === "security" && <>
+        {pack.data.controls && <>
+          {pack.data.applies_note && <p className="muted">{pack.data.applies_note}</p>}
           <h3>Controls</h3>
           <Table rows={pack.data.controls} cols={[["Control", (c: any) => c.label], ["Reference", (c: any) => c.ref],
             ["How often", (c: any) => c.every_months ? `every ${c.every_months} months${c.periodicity === "recommended" ? " (suggested)" : ""}` : "on every change"]]} />
+          {pack.data.retention && <><h3>Records to keep</h3>
+            <Table rows={pack.data.retention} cols={[["Records", (r: any) => r.label], ["Reference", (r: any) => r.ref], ["Kept for", (r: any) => r.bands ? r.bands.map((b: any) => b.years).join(", ") + " years by claim amount" : `${r.years} years`], ["Starts when", (r: any) => r.from.replace(/_/g, " ")]]} /></>}
+          {pack.data.outsourcing && <><h3>Outsourcing contracts must have</h3>
+            <Table rows={pack.data.outsourcing.clauses} cols={[["Clause", (c: any) => c.label], ["Reference", (c: any) => c.ref]]} /></>}
+          {[...pack.data.controls, ...pack.data.breach].some((c: any) => c.source === "summary") && <p className="muted">Some of these rules were checked against published summaries, not the regulator's own text. The law's documentation page marks which. Have counsel confirm them.</p>}
           {pack.data.notes && <p className="muted">{pack.data.notes}</p>}
         </>}
-        {pack.data.kind !== "security" && <h3>Rights and deadlines</h3>}
-        {pack.data.kind !== "security" && <Table rows={Object.entries(pack.data.rights).map(([k, v]: any) => ({ k, ...v }))} cols={[["Right", (r: any) => r.label], ["Reference", (r: any) => r.ref],
+        {Object.keys(pack.data.rights).length > 0 && <h3>Rights and deadlines</h3>}
+        {Object.keys(pack.data.rights).length > 0 && <Table rows={Object.entries(pack.data.rights).map(([k, v]: any) => ({ k, ...v }))} cols={[["Right", (r: any) => r.label], ["Reference", (r: any) => r.ref],
           ["Deadline", (r: any) => dur(r.deadline)], ["Extension", (r: any) => (r.extension ? `+${dur(r.extension)}` : "—")], ["Acknowledge within", (r: any) => dur(r.ack)]]} />}
         <h3>Breach duties</h3>
-        <Table rows={pack.data.breach} cols={[["Duty", (b: any) => b.label], ["Reference", (b: any) => b.ref], ["Due", (b: any) => dur(b.due) + (b.due.from && b.due.from !== "aware_at" ? ` after ${b.due.from.replace(/_/g, " ")}` : "")]]} />
+        <Table rows={pack.data.breach} cols={[["Duty", (b: any) => b.label], ["Reference", (b: any) => b.ref], ["Due", (b: any) => dur(b.due) + (b.due.from && b.due.from !== "aware_at" ? b.due.from === "detected_at" ? " from detection" : ` after ${b.due.from.replace(/_/g, " ")}` : "")]]} />
         {pack.data.notice_elements.length > 0 && <h3>Notice checklist</h3>}
         <ul>{pack.data.notice_elements.map((n: any) => <li key={n.id}>{n.text} <span className="muted">({n.ref})</span></li>)}</ul>
         <p className="muted">Sources: {pack.data.sources.map((s: string, i: number) => s.startsWith("http") ? <a key={i} href={s} target="_blank" rel="noreferrer">{s} </a> : <span key={i}>{s}. </span>)}</p>
@@ -529,7 +539,8 @@ export function Laws() {
   );
 }
 
-// ------------------------------------------------------------------ cyber security (CERT-In, protected systems)
+// ------------------------------------------------------------------ cyber security (CERT-In, protected systems, sector rules)
+const PACK_NAMES: Record<string, string> = { cert_in: "CERT-In", it_act_70: "Protected systems", rbi_bank: "RBI (banks)", rbi_nbfc: "RBI (NBFCs)", irdai: "IRDAI" };
 const ROLES: [string, string][] = [["cert_in_poc", "CERT-In point of contact"], ["ciso", "CISO"], ["issc_chair", "ISSC chair"], ["it_head", "IT head"],
   ["financial_advisor", "Financial Advisor"], ["nciipc_rep", "NCIIPC representative"], ["issc_member", "Other ISSC member"]];
 
@@ -544,16 +555,16 @@ export function Security() {
   const people = useLoad(() => (open ? api.get(`/v1/security/protected-systems/${open}/personnel`) : Promise.resolve(null)), [open]);
   const [grant, setGrant] = useState({ person: "", role: "", access_level: "" });
   const reload = () => { c.reload(); systems.reload(); people.reload(); };
-  if (c.data && c.data.enabled.length === 0) return <><h2>Cyber security</h2><div className="card"><p>Turn on the CERT-In or protected-system rules on the <Link to="/console/laws">Laws page</Link> first.</p></div></>;
+  if (c.data && c.data.enabled.length === 0) return <><h2>Cyber security</h2><div className="card"><p>Turn on the CERT-In, protected-system, RBI or IRDAI rules on the <Link to="/console/laws">Laws page</Link> first.</p></div></>;
   const controls = (c.data?.packs || []).flatMap((p: any) => p.controls.map((x: any) => ({ ...x, regime: p.regime })));
   const activities = Array.from(new Set(controls.map((x: any) => x.activity))) as string[];
   const hasProtected = c.data?.enabled.includes("it_act_70");
   return (
     <>
-      <h2>Cyber security: CERT-In and protected systems</h2>
+      <h2>Cyber security: CERT-In, protected systems, RBI and IRDAI</h2>
       <Err msg={a.error || c.error} />
       <div className="grid">
-        {(c.data?.packs || []).map((p: any) => <div className="stat" key={p.regime}><div className="v">{p.gaps}</div><div className="l">Gaps · {p.regime === "cert_in" ? "CERT-In" : "Protected systems"}</div></div>)}
+        {(c.data?.packs || []).map((p: any) => <div className="stat" key={p.regime}><div className="v">{p.gaps}</div><div className="l">Gaps · {PACK_NAMES[p.regime] ?? p.regime}</div></div>)}
         {c.data?.log_retention_days && <div className="stat"><div className="v">{c.data.log_retention_days} days</div><div className="l">Minimum log retention</div></div>}
         {hasProtected && <div className="stat"><div className="v">{c.data?.personnel_reviews_overdue ?? 0}</div><div className="l">Access grants past yearly review</div></div>}
       </div>

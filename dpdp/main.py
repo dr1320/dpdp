@@ -26,12 +26,14 @@ from dpdp.modules import (
     identity,
     imports,
     lifecycle,
+    outsourcing,
     platform,
     portal,
     privacy,
     registry,
     rights,
     security,
+    statutory,
 )
 
 
@@ -109,7 +111,7 @@ def healthz():
 
 for r in (admin.router, consent.router, identity.router, rights.router, lifecycle.router, breach.router,
           registry.router, governance.router, portal.router, platform.router, privacy.router, security.router, compliance.router,
-          imports.router, campaigns.router):
+          imports.router, campaigns.router, statutory.router, outsourcing.router):
     app.include_router(r)
 
 
