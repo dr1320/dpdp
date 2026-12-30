@@ -21,6 +21,7 @@ It runs on PostgreSQL 16 and Python 3.11+, sends no telemetry and works air-gapp
 - **[Operations](operations.md)**: backups, monitoring, key rotation, upgrades and drills.
 - **[Testing end to end](operations-guide/testing-end-to-end.md)**: check a deployment before real data goes in.
 - **[Release notes](release-notes.md)**: what changed in each version.
+- **[Licensing](licensing.md)**: the AGPL core, the commercial licence, and what is paid.
 
 </div>
 

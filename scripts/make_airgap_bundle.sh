@@ -61,6 +61,7 @@ fi
 echo "copying deployment files"
 mkdir -p "$dst/deploy"
 cp -r "$root/deploy/compose" "$root/deploy/helm" "$root/deploy/ansible" "$dst/deploy/"
+cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$dst/"
 rm -rf "$dst/deploy/ansible/collections" "$dst/deploy/compose/.env" "$dst/deploy/compose/tls"
 
 echo "downloading Ansible collections"

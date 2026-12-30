@@ -10,6 +10,7 @@ For networks with no internet access, one archive carries everything the servers
 | `deploy/` | The Compose files, the Helm chart (with the dashboards and alert rules) and the Ansible playbooks |
 | `collections/` | The Ansible collections the playbooks use |
 | `packages/` | OS packages for Docker and PostgreSQL that you add (see below) |
+| `LICENSE`, `THIRD-PARTY-NOTICES.md` | The platform's licence and the notices for libraries in its web pages |
 | `install.sh` | Checks every file against `SHA256SUMS`, installs the collections and runs the playbook |
 
 Each release publishes the bundles for `amd64` and `arm64` on the GitHub release page, with a `.sha256` file. You can also build one yourself on a machine with internet access and Docker:

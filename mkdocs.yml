@@ -4,7 +4,7 @@ site_url: https://dr1320.github.io/dpdp/
 repo_url: https://github.com/dr1320/dpdp
 repo_name: dpdp
 edit_uri: edit/main/docs/
-copyright: Documentation for the DPDP Compliance Platform. Not legal advice.
+copyright: Documentation for the DPDP Compliance Platform, licensed under AGPL-3.0-only. Not legal advice.
 theme:
   name: material
   features:
@@ -87,4 +87,5 @@ nav:
   - Release notes: release-notes.md
   - Security: security.md
   - Development and testing: development.md
+  - Licensing: licensing.md
   - Legal note: legal.md

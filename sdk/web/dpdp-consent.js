@@ -1,4 +1,9 @@
 /**
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright 2026 the DPDP Compliance Platform copyright holder. Licensed under the Apache License, Version 2.0:
+ * https://www.apache.org/licenses/LICENSE-2.0
+ * This file only. The rest of the platform is AGPL-3.0-only: https://github.com/dr1320/dpdp
+ *
  * <dpdp-consent> web component: renders a purpose-itemised notice (Rule 3) from the platform's public
  * notice endpoint, with one unchecked box per optional purpose, and hands the decisions to your backend.
  * Your backend (which holds the API key) calls POST /v1/consent with them. No third-party requests, no
