@@ -18,7 +18,7 @@ Base path `/v1`. JSON in and out. A running server serves an interactive referen
 | `consent:write`, `consent:verify`, `consent:admin`, `consent:ack` | Recording consent, checking it, managing purposes and notices, acknowledging withdrawals |
 | `rights:write`, `rights:admin` | Submitting requests, working them |
 | `breach:report`, `breach:admin`, `breach:approve` | Reporting, running and approving (DPO) breach work |
-| `lifecycle:admin`, `erasure:receipt` | Retention and erasure; processors confirming erasure |
+| `lifecycle:admin`, `erasure:receipt`, `erasure:subject` | Retention and erasure; processors confirming erasure; connectors looking up whose record a task concerns |
 | `vendor:admin`, `vendor:attest` | Processor management; processor attestations |
 | `inventory:admin`, `inventory:scan` | Data map; discovery connectors |
 | `governance:admin`, `governance:approve` | DPIAs, algorithms, SDF |
