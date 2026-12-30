@@ -2,11 +2,23 @@
 # ${DPDP_HOSTNAME} is filled in by the nginx image's envsubst at start.
 limit_req_zone $binary_remote_addr zone=otp:10m rate=10r/m;
 limit_req_zone $binary_remote_addr zone=api:10m rate=50r/s;
+limit_req_log_level info;   # refused requests are in the access log; the error log would print their full URL
+
+# Access log without query strings, which can hold customer references, and without the secret in a processor's link.
+map $request_uri $log_path {
+  default "-";
+  "~^(?<p>(/ui/vendor|/v1/vendor-portal/attestations)/)" "$p***";
+  "~^(?<q>[^?]*)" $q;
+}
+log_format dpdp '$remote_addr [$time_local] "$request_method $log_path $server_protocol" $status $body_bytes_sent '
+                '$request_time "$http_user_agent" $request_id';
+
 upstream dpdp_api { server api:8000 max_fails=3 fail_timeout=10s; keepalive 32; }
 
 server {
   listen 80 default_server;
   server_name ${DPDP_HOSTNAME};
+  access_log /var/log/nginx/access.log dpdp;   # replaces the image's default format
   location / { return 308 https://$host$request_uri; }
 }
 
@@ -14,6 +26,7 @@ server {
   listen 443 ssl default_server;
   http2 on;
   server_name ${DPDP_HOSTNAME};
+  access_log /var/log/nginx/access.log dpdp;   # replaces the image's default format
   ssl_certificate     /etc/nginx/tls/tls.crt;
   ssl_certificate_key /etc/nginx/tls/tls.key;
   ssl_protocols TLSv1.3;

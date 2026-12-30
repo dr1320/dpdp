@@ -28,6 +28,7 @@ Run the migrations before starting the new version (`012_import_renotice.sql`).
 - **New: re-notice campaigns** for the Section 5(2) notice, by email and SMS, with a personal link to keep or withdraw each consent, reminders, live progress, a list of people not reached, and proof of who was told.
 - Live consent writes now lock the person before the audit chain. Two simultaneous first consents for one person used to fail with an error; now they queue.
 - The worker sends queued messages for up to 20 seconds a pass instead of one batch of 200, with breach and erasure notices ahead of campaigns.
+- **Customer references stay out of server logs.** The API and nginx access logs no longer record query strings or the secret in a processor's link. New `POST /v1/consent/verify`, `POST /v1/consent/history` and `POST /v1/privacy/opt-outs/lookup` take the reference in the body, so other proxies can't log it either. The GET forms still work; move your apps to POST if your references identify people. Copy the new `nginx/dpdp.conf.template` when you upgrade.
 - Fix: some invalid API input returned a 500 error instead of 422 with the reason.
 - **New image and chart address.** The GitHub account is now `dr1320`, so images and charts, including 1.5 and 1.5.1, are at `ghcr.io/dr1320/...`. The deploy kit and Helm chart published with 1.5.1 still name the old address, which no longer works. Set `DPDP_IMAGE` (Compose), `dpdp_image` (Ansible) or `image.repository` (Helm) to the new one. Air-gapped bundles carry their images and are not affected.
 

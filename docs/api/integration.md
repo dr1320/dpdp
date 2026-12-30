@@ -36,10 +36,13 @@ Keep the signed receipt it returns.
 ## 3. Check before you process
 
 ```http
-GET /v1/consent/verify?principal_ref=cust_42&purpose=marketing_email
+POST /v1/consent/verify
+{"principal_ref": "cust_42", "purpose": "marketing_email"}
 ```
 
-Process only on `"decision": "allow"`. You may cache an answer for `decision_ttl_seconds`. For batch jobs use `POST /v1/consent/verify:batch`. For sites that serve Californians, forward the browser's Global Privacy Control signal as `gpc=true`.
+`GET /v1/consent/verify?principal_ref=cust_42&purpose=marketing_email` gives the same answer, but puts the reference in the URL, where proxies and gateways between you and the platform may log it. Use it only if your references mean nothing on their own.
+
+Process only on `"decision": "allow"`. You may cache an answer for `decision_ttl_seconds`. For batch jobs use `POST /v1/consent/verify:batch`. For sites that serve Californians, forward the browser's Global Privacy Control signal as `"gpc": true`.
 
 ## 4. React to events
 

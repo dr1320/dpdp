@@ -27,15 +27,18 @@ A basis is accepted only if an enabled law allows it. Tag purposes with `trackin
 
 `POST /v1/consent` takes the principal reference, the notice (code, version, content hash), one decision per purpose, the channel and evidence (IP, user agent). It returns a **signed receipt** and a withdraw link. Children and people with a lawful guardian get `202 pending_guardian` until a verified guardian consents.
 
-Every decision is a row in the append-only, hash-chained ledger. `GET /v1/consent/history` replays it; `POST /v1/consent/receipts/verify` checks a receipt's signature.
+Every decision is a row in the append-only, hash-chained ledger. `POST /v1/consent/history` with a `principal_ref` replays it; `POST /v1/consent/receipts/verify` checks a receipt's signature.
 
 ## Checking consent before processing
 
 ```http
-GET /v1/consent/verify?principal_ref=cust_42&purpose=marketing_email
+POST /v1/consent/verify
+{"principal_ref": "cust_42", "purpose": "marketing_email"}
 ```
 
-The answer is `allow` or `deny` with a reason (`no_consent`, `withdrawn`, `expired`, `minor_restricted_purpose`, `guardian_consent_pending`, `opted_out`, `gpc_opt_out`, `objected`, `unknown_purpose` and so on). It **fails closed**: if the decision cannot be made, the answer is `deny` with `decision_unavailable`. Pass `at=` to ask what the answer was at a past time, and `gpc=true` when the visitor's browser sent `Sec-GPC: 1`. `POST /v1/consent/verify:batch` checks up to 500 pairs.
+There is also a [GET form](../api/integration.md#3-check-before-you-process), which puts the reference in the URL.
+
+The answer is `allow` or `deny` with a reason (`no_consent`, `withdrawn`, `expired`, `minor_restricted_purpose`, `guardian_consent_pending`, `opted_out`, `gpc_opt_out`, `objected`, `unknown_purpose` and so on). It **fails closed**: if the decision cannot be made, the answer is `deny` with `decision_unavailable`. Pass `at` to ask what the answer was at a past time, and `gpc: true` when the visitor's browser sent `Sec-GPC: 1`. `POST /v1/consent/verify:batch` checks up to 500 pairs.
 
 ## Withdrawal
 

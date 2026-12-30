@@ -38,7 +38,24 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(out, ensure_ascii=False)
 
 
+_SECRET_PATH = re.compile(r"(/vendor(?:-portal/attestations)?/)[^/\s]+")
+
+
+class AccessLogFilter(logging.Filter):
+    """Keeps people out of uvicorn's access log: query strings can hold customer references, and a processor's personal
+    link holds its secret in the path."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple) and len(record.args) == 5:  # client, method, path, HTTP version, status
+            client, method, path, version, status = record.args
+            record.args = (client, method, _SECRET_PATH.sub(r"\1***", str(path).split("?", 1)[0]), version, status)
+        return True
+
+
 def configure_logging() -> None:
+    access = logging.getLogger("uvicorn.access")
+    if not any(isinstance(f, AccessLogFilter) for f in access.filters):
+        access.addFilter(AccessLogFilter())
     fmt = os.environ.get("DPDP_LOG_FORMAT", "json" if os.environ.get("DPDP_ENV") == "production" else "text")
     root = logging.getLogger()
     if any(getattr(h, "_dpdp", False) for h in root.handlers):

@@ -2357,6 +2357,21 @@
     "title": "OptOutIn",
     "type": "object"
    },
+   "OptOutLookup": {
+    "properties": {
+     "principal_ref": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Principal Ref",
+      "type": "string"
+     }
+    },
+    "required": [
+     "principal_ref"
+    ],
+    "title": "OptOutLookup",
+    "type": "object"
+   },
    "Options": {
     "properties": {
      "date_format": {
@@ -2430,6 +2445,21 @@
      "retain"
     ],
     "title": "Override",
+    "type": "object"
+   },
+   "PersonIn": {
+    "properties": {
+     "principal_ref": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Principal Ref",
+      "type": "string"
+     }
+    },
+    "required": [
+     "principal_ref"
+    ],
+    "title": "PersonIn",
     "type": "object"
    },
    "PolicyIn": {
@@ -3236,6 +3266,45 @@
      "checks"
     ],
     "title": "VerifyBatchIn",
+    "type": "object"
+   },
+   "VerifyIn": {
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ask what the answer was at a past time",
+      "title": "At"
+     },
+     "gpc": {
+      "default": false,
+      "description": "true when the visitor's browser sent Sec-GPC: 1 (Global Privacy Control)",
+      "title": "Gpc",
+      "type": "boolean"
+     },
+     "principal_ref": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Principal Ref",
+      "type": "string"
+     },
+     "purpose": {
+      "title": "Purpose",
+      "type": "string"
+     }
+    },
+    "required": [
+     "principal_ref",
+     "purpose"
+    ],
+    "title": "VerifyIn",
     "type": "object"
    },
    "VerifyItem": {
@@ -5980,6 +6049,62 @@
     "tags": [
      "consent"
     ]
+   },
+   "post": {
+    "description": "The same ledger as the GET form, with the person's reference in the body so that no access log records it.",
+    "operationId": "history_post_v1_consent_history_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PersonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "History Post",
+    "tags": [
+     "consent"
+    ]
    }
   },
   "/v1/consent/receipts/verify": {
@@ -6026,6 +6151,7 @@
   },
   "/v1/consent/verify": {
    "get": {
+    "description": "May this person's data be used for this purpose? The reference is part of the URL here, which web servers and\nproxies tend to log; use the POST form if your references identify people (phone numbers, account numbers).",
     "operationId": "verify_v1_consent_verify_get",
     "parameters": [
      {
@@ -6113,6 +6239,62 @@
      }
     },
     "summary": "Verify",
+    "tags": [
+     "consent"
+    ]
+   },
+   "post": {
+    "description": "The same decision as the GET form, with the person's reference in the body so that no access log records it.",
+    "operationId": "verify_post_v1_consent_verify_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Post",
     "tags": [
      "consent"
     ]
@@ -9722,6 +9904,64 @@
      }
     },
     "summary": "Create Opt Out",
+    "tags": [
+     "privacy"
+    ]
+   }
+  },
+  "/v1/privacy/opt-outs/lookup": {
+   "post": {
+    "description": "The same status as GET /v1/privacy/opt-outs, with the reference in the body so that no access log records it.",
+    "operationId": "opt_out_lookup_v1_privacy_opt_outs_lookup_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OptOutLookup"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Opt Out Lookup",
     "tags": [
      "privacy"
     ]

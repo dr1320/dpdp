@@ -181,3 +181,34 @@ def test_key_lookup_does_not_deadlock_a_full_pool(api):
     for t in threads:
         t.join(timeout=20)
     assert not errors and len(done) == n
+
+
+def test_references_and_link_secrets_stay_out_of_access_logs():
+    import logging
+
+    from dpdp.core import observability
+    observability.configure_logging()
+    observability.configure_logging()  # a second call adds nothing
+    log = logging.getLogger("uvicorn.access")
+    assert sum(isinstance(f, observability.AccessLogFilter) for f in log.filters) == 1
+
+    def line(path):
+        r = log.makeRecord(log.name, logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d', ("10.0.0.1:1", "GET", path, "1.1", 200), None)
+        assert log.filter(r)
+        return r.getMessage()
+    assert line("/v1/consent/verify?principal_ref=9876543210&purpose=x") == '10.0.0.1:1 - "GET /v1/consent/verify HTTP/1.1" 200'
+    for p in ("/ui/vendor/s3cret", "/v1/vendor-portal/attestations/s3cret?x=1"):
+        assert "s3cret" not in line(p) and "/***" in line(p)
+
+
+def test_lookups_with_the_reference_in_the_body(seeded):
+    seeded.post("/v1/consent", json=consent_body(seeded, ref="+919800000001"))
+    who = {"principal_ref": "+919800000001"}
+    q = {**who, "purpose": "marketing_email"}
+    a, b = seeded.post("/v1/consent/verify", json=q).json(), seeded.get("/v1/consent/verify", params=q).json()
+    assert a["decision"] == "allow" and {**a, "evaluated_at": 0} == {**b, "evaluated_at": 0}
+    assert seeded.post("/v1/consent/verify", json={**q, "at": "2020-01-01T00:00:00Z"}).json()["decision"] == "deny"
+    assert seeded.post("/v1/consent/verify", json={"purpose": "marketing_email"}).status_code == 422
+    assert seeded.post("/v1/consent/history", json=who).json() == seeded.get("/v1/consent/history", params=who).json()
+    assert seeded.post("/v1/consent/history", json={"principal_ref": "nobody"}).status_code == 404
+    assert seeded.post("/v1/privacy/opt-outs/lookup", json=who).json() == {"opted_out": [], "sale_share": False, "sensitive": False}

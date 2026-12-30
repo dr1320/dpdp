@@ -27,7 +27,7 @@ Open **Laws** in the console. DPDP is on by default. Turn on GDPR, UK GDPR or CC
 1. Create purposes (**Consent & notices**). Mark each one as consent-based or as a legitimate use. Other legal bases appear once GDPR or CCPA is on.
 2. Publish a notice. It needs English plus the 22 Eighth Schedule languages, or a recorded DPO waiver.
 3. Add the `<dpdp-consent>` element from `sdk/web/dpdp-consent.js` to your sign-up page. Your backend posts the decisions to `POST /v1/consent`.
-4. Before you process data, call `GET /v1/consent/verify`. See the [integration guide](../api/integration.md).
+4. Before you process data, call `POST /v1/consent/verify`. See the [integration guide](../api/integration.md).
 
 ## 5. Map your data
 
