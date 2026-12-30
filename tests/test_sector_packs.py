@@ -213,6 +213,11 @@ def test_event_validation(seeded):
     assert api.post("/v1/retention/events", json={**base, "occurred_on": future}).json()["title"] == "future_date"
     assert api.post("/v1/retention/events", json={**base, "amount_inr": 5}).json()["title"] == "amount_not_applicable"
     assert api.post("/v1/retention/events", json={**base, "principal_ref": "nobody"}).status_code == 404
+    api.post("/v1/retention/events", json=base)
+    who = {"principal_ref": "cust_v"}
+    assert [e["event"] for e in api.post("/v1/retention/events/lookup", json=who).json()] == ["last_transaction"]
+    assert api.post("/v1/retention/events/lookup", json={"principal_ref": "nobody"}).status_code == 404
+    assert api.get("/v1/retention/events", params=who).json() == api.post("/v1/retention/events/lookup", json=who).json()
 
 
 def test_without_a_sector_pack_erasure_is_unchanged(seeded):

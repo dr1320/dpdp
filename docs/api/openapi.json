@@ -1381,6 +1381,21 @@
     "title": "EventIn",
     "type": "object"
    },
+   "EventsLookup": {
+    "properties": {
+     "principal_ref": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Principal Ref",
+      "type": "string"
+     }
+    },
+    "required": [
+     "principal_ref"
+    ],
+    "title": "EventsLookup",
+    "type": "object"
+   },
    "ExtendIn": {
     "properties": {
      "reason": {
@@ -11637,6 +11652,7 @@
   },
   "/v1/retention/events": {
    "get": {
+    "description": "Events recorded for one person. The reference is part of the URL here; the POST form keeps it out.",
     "operationId": "list_events_v1_retention_events_get",
     "parameters": [
      {
@@ -11742,6 +11758,64 @@
      }
     },
     "summary": "Add Event",
+    "tags": [
+     "retention-erasure"
+    ]
+   }
+  },
+  "/v1/retention/events/lookup": {
+   "post": {
+    "description": "The same list as the GET form, with the person's reference in the body so that no access log records it.",
+    "operationId": "lookup_events_v1_retention_events_lookup_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventsLookup"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lookup Events",
     "tags": [
      "retention-erasure"
     ]

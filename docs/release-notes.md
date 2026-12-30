@@ -25,6 +25,7 @@ To publish a new version: update `version` in `pyproject.toml` and `deploy/helm/
 Run the migrations before starting the new version (`014_staff_suspension.sql`).
 
 - **New: suspend a staff member at once.** `POST /v1/admin/staff/suspend` refuses a person's tokens straight away instead of when they expire. `restore` and `sign-out` go with it. See [Security](security.md#when-someone-leaves).
+- New `POST /v1/retention/events/lookup` lists the retention events recorded for a person with the reference in the body, so no proxy can log it. The GET form still works.
 
 ## 1.6.0
 
