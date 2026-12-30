@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-only
  * Part of the DPDP Compliance Platform. Source, licence text and commercial licensing:
- * https://github.com/dramitsinghindia/dpdp
+ * https://github.com/dr1320/dpdp
  *
  * <dpdp-consent> web component: renders a purpose-itemised notice (Rule 3) from the platform's public
  * notice endpoint, with one unchecked box per optional purpose, and hands the decisions to your backend.

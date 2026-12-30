@@ -1,8 +1,8 @@
 # Licensing
 
-The DPDP Compliance Platform is open core. The core is free under the **GNU Affero General Public License, version 3 only** (`AGPL-3.0-only`), and the same code is also offered under a **commercial licence**. The full AGPL text is in [`LICENSE`](https://github.com/dramitsinghindia/dpdp/blob/main/LICENSE).
+The DPDP Compliance Platform is open core. The core is free under the **GNU Affero General Public License, version 3 only** (`AGPL-3.0-only`), and the same code is also offered under a **commercial licence**. The full AGPL text is in [`LICENSE`](https://github.com/dr1320/dpdp/blob/main/LICENSE).
 
-Copyright (C) 2026 the DPDP Compliance Platform copyright holder ([dramitsinghindia](https://github.com/dramitsinghindia) on GitHub).
+Copyright (C) 2026 the DPDP Compliance Platform copyright holder ([dr1320](https://github.com/dr1320) on GitHub).
 
 This page is a summary, not legal advice. If it and the licence text differ, the licence text applies.
 
@@ -27,7 +27,7 @@ If you modify the platform, put a link to your source where its users will see i
 
 A commercial licence is for organisations that cannot accept the AGPL's terms, for example those that want to keep their modifications private or include the platform in a closed product. It covers the same core code under a separate signed agreement; nothing in this repository grants it.
 
-To ask for one, open a [GitHub issue](https://github.com/dramitsinghindia/dpdp/issues) titled "Commercial licence". Issues are public, so leave out confidential details.
+To ask for one, open a [GitHub issue](https://github.com/dr1320/dpdp/issues) titled "Commercial licence". Issues are public, so leave out confidential details.
 
 ## What is free and what is paid
 
@@ -43,8 +43,8 @@ Paid add-ons are kept outside this repository under their own terms.
 
 ## Third-party software
 
-Libraries and container images used with the platform keep their own licences; neither the AGPL grant above nor a commercial licence changes them. Licences for the libraries built into the web pages are in [`THIRD-PARTY-NOTICES.md`](https://github.com/dramitsinghindia/dpdp/blob/main/THIRD-PARTY-NOTICES.md). Python packages carry their licences in their own metadata; the database driver, psycopg, is LGPL-3.0. The optional monitoring add-on and the air-gapped bundle use the Grafana image, which is itself AGPL-3.0.
+Libraries and container images used with the platform keep their own licences; neither the AGPL grant above nor a commercial licence changes them. Licences for the libraries built into the web pages are in [`THIRD-PARTY-NOTICES.md`](https://github.com/dr1320/dpdp/blob/main/THIRD-PARTY-NOTICES.md). Python packages carry their licences in their own metadata; the database driver, psycopg, is LGPL-3.0. The optional monitoring add-on and the air-gapped bundle use the Grafana image, which is itself AGPL-3.0.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](https://github.com/dramitsinghindia/dpdp/blob/main/CONTRIBUTING.md). Outside contributions need a signed agreement first, because the core is offered under two licences.
+See [`CONTRIBUTING.md`](https://github.com/dr1320/dpdp/blob/main/CONTRIBUTING.md). Outside contributions need a signed agreement first, because the core is offered under two licences.
