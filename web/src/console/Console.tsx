@@ -4,12 +4,13 @@ import { api, consoleToken } from "../api";
 import { finishLogin, startLogin } from "../oidc";
 import { Err, Field, errText, useLoad } from "../ui";
 import { ApiKeys, AuditPage, Laws, Overview, Security, BreachDetail, Breaches, ConsentPage, Dashboard, Erasure, Governance, Inventory, RequestDetail, Requests, Vendors } from "./pages";
+import { Migration } from "./migration";
 
 export default function Console() {
   const [token, setToken] = useState(consoleToken.get());
   if (!token) return <SignIn onToken={(t) => { consoleToken.set(t); setToken(t); }} />;
   const out = () => { consoleToken.clear(); setToken(null); };
-  const links: [string, string][] = [["", "Compliance overview"], ["activity", "Activity dashboard"], ["requests", "Rights & grievances"], ["breaches", "Breaches"], ["consent", "Consent & notices"],
+  const links: [string, string][] = [["", "Compliance overview"], ["activity", "Activity dashboard"], ["requests", "Rights & grievances"], ["breaches", "Breaches"], ["consent", "Consent & notices"], ["migration", "Import & re-notice"],
     ["erasure", "Retention & erasure"], ["inventory", "Data map & RoPA"], ["vendors", "Processors"], ["governance", "Governance & SDF"], ["audit", "Audit & export"], ["laws", "Laws (GDPR, CCPA…)"], ["security", "Cyber security (CERT-In)"], ["keys", "API keys"]];
   return (
     <div className="shell">
@@ -28,6 +29,7 @@ export default function Console() {
           <Route path="breaches" element={<Breaches />} />
           <Route path="breaches/:id" element={<BreachDetail />} />
           <Route path="consent" element={<ConsentPage />} />
+          <Route path="migration" element={<Migration />} />
           <Route path="erasure" element={<Erasure />} />
           <Route path="inventory" element={<Inventory />} />
           <Route path="vendors" element={<Vendors />} />

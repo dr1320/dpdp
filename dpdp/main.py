@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Header
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 
@@ -18,10 +19,12 @@ from dpdp.core.errors import Problem, problem_handler
 from dpdp.modules import (
     admin,
     breach,
+    campaigns,
     compliance,
     consent,
     governance,
     identity,
+    imports,
     lifecycle,
     platform,
     portal,
@@ -49,7 +52,7 @@ app.add_exception_handler(Problem, problem_handler)
 async def validation_handler(_, exc: RequestValidationError):
     return JSONResponse(status_code=422, media_type="application/problem+json",
                         content={"type": "https://dpdp.local/problems/validation", "title": "validation", "status": 422,
-                                 "errors": exc.errors()})
+                                 "errors": jsonable_encoder(exc.errors())})
 
 
 observability.configure_logging()
@@ -105,7 +108,8 @@ def healthz():
 
 
 for r in (admin.router, consent.router, identity.router, rights.router, lifecycle.router, breach.router,
-          registry.router, governance.router, portal.router, platform.router, privacy.router, security.router, compliance.router):
+          registry.router, governance.router, portal.router, platform.router, privacy.router, security.router, compliance.router,
+          imports.router, campaigns.router):
     app.include_router(r)
 
 

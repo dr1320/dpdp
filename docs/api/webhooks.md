@@ -6,7 +6,7 @@ Events are CloudEvents 1.0 envelopes, written in the same database transaction a
 
 | Topic | Event types |
 | --- | --- |
-| `consent.v1` | `consent.granted`, `consent.denied`, `consent.withdrawn`, `consent.expired`, `principal.reached_majority` |
+| `consent.v1` | `consent.granted`, `consent.denied`, `consent.withdrawn`, `consent.expired`, `consent.import.completed`, `consent.import.failed`, `principal.reached_majority` |
 | `erasure.v1` | `erasure.requested` (sent to the one system or processor concerned) |
 | `breach.v1` | `breach.reported`, `breach.deadline` (with `regime` and `recipient` for per-law duties) |
 | `privacy.v1` | `privacy.opt_out`, `privacy.opt_in` |

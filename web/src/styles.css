@@ -38,3 +38,9 @@ pre { background: #f0f2f6; padding: 12px; border-radius: 6px; overflow: auto; fo
 .fails { padding-left: 18px; margin: 4px 0; } .fails li { margin-bottom: 4px; }
 :focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
 .skip { position: absolute; left: -9999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 10; }
+.choice { border: 0; padding: 0; margin: 8px 0 0; } .choice legend { padding: 0; font-weight: 600; }
+.choice label { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .choice input { width: auto; }
+.done { background: #dff3e8; color: var(--good); padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 12px; }
+.sample { white-space: pre-wrap; font-family: inherit; font-size: 14px; }
+.scroll { overflow-x: auto; }

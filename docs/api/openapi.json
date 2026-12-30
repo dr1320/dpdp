@@ -91,6 +91,29 @@
     "title": "AlgorithmIn",
     "type": "object"
    },
+   "AnswerIn": {
+    "properties": {
+     "decisions": {
+      "items": {
+       "$ref": "#/components/schemas/Choice"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Decisions",
+      "type": "array"
+     },
+     "locale": {
+      "default": "en-IN",
+      "title": "Locale",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decisions"
+    ],
+    "title": "AnswerIn",
+    "type": "object"
+   },
    "AssetIn": {
     "properties": {
      "data_category": {
@@ -252,6 +275,119 @@
     "title": "AwaitIn",
     "type": "object"
    },
+   "CampaignIn": {
+    "properties": {
+     "audience": {
+      "default": "without_notice",
+      "description": "without_notice: consent on file but no notice was recorded (imported consents); older_notice: consent given against another version; all_granted: everyone with a current consent",
+      "enum": [
+       "without_notice",
+       "older_notice",
+       "all_granted"
+      ],
+      "title": "Audience",
+      "type": "string"
+     },
+     "channels": {
+      "default": [
+       "email",
+       "sms"
+      ],
+      "items": {
+       "enum": [
+        "email",
+        "sms"
+       ],
+       "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "title": "Channels",
+      "type": "array"
+     },
+     "import_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "only people whose current consent came from this import",
+      "title": "Import Id"
+     },
+     "messages": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/Wording"
+      },
+      "default": {},
+      "description": "your own wording per locale. Placeholders: {org} {items} {link} {respond_by} {rights_url} {board_url} {dpo_email}",
+      "title": "Messages",
+      "type": "object"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "no_response": {
+      "default": "keep",
+      "description": "keep: consent continues unless withdrawn (Section 5(2)); expire: consent ends for people who don't answer",
+      "enum": [
+       "keep",
+       "expire"
+      ],
+      "title": "No Response",
+      "type": "string"
+     },
+     "notice_code": {
+      "title": "Notice Code",
+      "type": "string"
+     },
+     "purposes": {
+      "default": [],
+      "description": "empty means every consent purpose in the notice",
+      "items": {
+       "type": "string"
+      },
+      "title": "Purposes",
+      "type": "array"
+     },
+     "rate_per_hour": {
+      "default": 20000,
+      "maximum": 1000000.0,
+      "minimum": 1.0,
+      "title": "Rate Per Hour",
+      "type": "integer"
+     },
+     "reminder_days": {
+      "default": [],
+      "description": "days after the notice, e.g. [7, 21]",
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 5,
+      "title": "Reminder Days",
+      "type": "array"
+     },
+     "respond_days": {
+      "default": 30,
+      "maximum": 180.0,
+      "minimum": 7.0,
+      "title": "Respond Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "notice_code"
+    ],
+    "title": "CampaignIn",
+    "type": "object"
+   },
    "CascadeIn": {
     "properties": {
      "deadline": {
@@ -330,6 +466,28 @@
      }
     },
     "title": "CascadeScope",
+    "type": "object"
+   },
+   "Choice": {
+    "properties": {
+     "purpose": {
+      "title": "Purpose",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "granted",
+       "withdrawn"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "purpose",
+     "status"
+    ],
+    "title": "Choice",
     "type": "object"
    },
    "ChoiceIn": {
@@ -1256,6 +1414,37 @@
     "title": "HoldIn",
     "type": "object"
    },
+   "ImportIn": {
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "options": {
+      "$ref": "#/components/schemas/Options",
+      "default": {
+       "date_format": "iso",
+       "default_locale": "en-IN",
+       "mapping": {}
+      }
+     },
+     "source_system": {
+      "description": "where the records come from, e.g. core banking",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Source System",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "source_system"
+    ],
+    "title": "ImportIn",
+    "type": "object"
+   },
    "IncidentIn": {
     "properties": {
      "affected_principals_est": {
@@ -1800,6 +1989,49 @@
     "title": "OptOutIn",
     "type": "object"
    },
+   "Options": {
+    "properties": {
+     "date_format": {
+      "default": "iso",
+      "enum": [
+       "iso",
+       "dd/mm/yyyy",
+       "dd-mm-yyyy"
+      ],
+      "title": "Date Format",
+      "type": "string"
+     },
+     "default_consented_at": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "used for rows with no consent date; those consents are marked as having an assumed date",
+      "title": "Default Consented At"
+     },
+     "default_locale": {
+      "default": "en-IN",
+      "title": "Default Locale",
+      "type": "string"
+     },
+     "mapping": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "default": {},
+      "description": "your column name -> one of principal_ref, email, mobile, date_of_birth, locale, purpose, status, consented_at, captured_via, evidence_ref",
+      "title": "Mapping",
+      "type": "object"
+     }
+    },
+    "title": "Options",
+    "type": "object"
+   },
    "Override": {
     "properties": {
      "action": {
@@ -2339,6 +2571,27 @@
     "title": "SendIn",
     "type": "object"
    },
+   "StartIn": {
+    "properties": {
+     "accept_rejected": {
+      "default": false,
+      "description": "start although some rows were rejected; they are left out",
+      "title": "Accept Rejected",
+      "type": "boolean"
+     },
+     "parts": {
+      "description": "how many parts you uploaded, so a missing one is noticed",
+      "minimum": 1.0,
+      "title": "Parts",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "parts"
+    ],
+    "title": "StartIn",
+    "type": "object"
+   },
    "SubscriberIn": {
     "properties": {
      "code": {
@@ -2668,6 +2921,49 @@
      "purpose"
     ],
     "title": "VerifyItem",
+    "type": "object"
+   },
+   "Wording": {
+    "properties": {
+     "body": {
+      "anyOf": [
+       {
+        "maxLength": 10000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "sms": {
+      "anyOf": [
+       {
+        "maxLength": 600,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the exact text registered on DLT, with {link} as its variable",
+      "title": "Sms"
+     },
+     "subject": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject"
+     }
+    },
+    "title": "Wording",
     "type": "object"
    },
    "dpdp__modules__consent__WithdrawIn": {
@@ -6067,6 +6363,586 @@
     ]
    }
   },
+  "/v1/imports": {
+   "get": {
+    "description": "The 100 newest imports with their counts.",
+    "operationId": "list_imports_v1_imports_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Imports",
+    "tags": [
+     "imports"
+    ]
+   },
+   "post": {
+    "description": "Open an import. Upload its parts next, then start it.",
+    "operationId": "create_import_v1_imports_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Import",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
+  "/v1/imports/{import_id}": {
+   "get": {
+    "description": "Progress and counts of one import.",
+    "operationId": "get_import_v1_imports__import_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "import_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Import Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Import",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
+  "/v1/imports/{import_id}/cancel": {
+   "post": {
+    "description": "Stop an import and delete the uploaded rows not applied yet. Parts already applied stay in the ledger.",
+    "operationId": "cancel_import_v1_imports__import_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "import_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Import Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Import",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
+  "/v1/imports/{import_id}/issues": {
+   "get": {
+    "description": "Rows that were rejected or need attention, by line number. The values themselves are never repeated.",
+    "operationId": "import_issues_v1_imports__import_id__issues_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "import_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Import Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 1000,
+       "maximum": 100000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Import Issues",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
+  "/v1/imports/{import_id}/parts/{part_no}": {
+   "put": {
+    "description": "Upload and check one CSV part: a header line and up to 5,000 rows. Nothing reaches the ledger until the import is\nstarted. Sending the same part number again replaces it.",
+    "operationId": "upload_part_v1_imports__import_id__parts__part_no__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "import_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Import Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "part_no",
+      "required": true,
+      "schema": {
+       "title": "Part No",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "line of the source file this part's first row came from",
+      "in": "query",
+      "name": "first_line",
+      "required": false,
+      "schema": {
+       "default": 2,
+       "description": "line of the source file this part's first row came from",
+       "minimum": 2,
+       "title": "First Line",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "text/csv": {
+       "schema": {
+        "contentMediaType": "application/octet-stream",
+        "title": "Data",
+        "type": "string"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload Part",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
+  "/v1/imports/{import_id}/retry": {
+   "post": {
+    "description": "Try the failed parts of an import again.",
+    "operationId": "retry_import_v1_imports__import_id__retry_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "import_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Import Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Retry Import",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
+  "/v1/imports/{import_id}/start": {
+   "post": {
+    "description": "Hand the import to the worker. The ledger is append-only, so an import can't be undone, only superseded.",
+    "operationId": "start_import_v1_imports__import_id__start_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "import_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Import Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Import",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
+  "/v1/imports/{import_id}/verify": {
+   "get": {
+    "description": "Recompute each part's Merkle root from the ledger and compare it with the one fixed in the audit log.",
+    "operationId": "verify_import_v1_imports__import_id__verify_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "import_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Import Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Import",
+    "tags": [
+     "imports"
+    ]
+   }
+  },
   "/v1/integrations/consent-managers/{cm_code}/digest": {
    "get": {
     "description": "Per-principal digest of current state for consents that came through this Consent Manager.\nBoth sides compute it the same way to find drift.",
@@ -8325,6 +9201,144 @@
     ]
    }
   },
+  "/v1/public/{tenant_slug}/renotice": {
+   "get": {
+    "description": "The notice and choices behind a personal link. Send the part of the link after # as `Authorization: Bearer`.\nReading it changes no consent.",
+    "operationId": "open_notice_v1_public__tenant_slug__renotice_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_slug",
+      "required": true,
+      "schema": {
+       "title": "Tenant Slug",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "locale",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Locale"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Open Notice",
+    "tags": [
+     "re-notice"
+    ]
+   },
+   "post": {
+    "description": "Keep or withdraw each consent. A consent that is kept is recorded afresh against the notice just shown.",
+    "operationId": "answer_notice_v1_public__tenant_slug__renotice_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_slug",
+      "required": true,
+      "schema": {
+       "title": "Tenant Slug",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Answer Notice",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
   "/v1/purposes": {
    "get": {
     "operationId": "list_purposes_v1_purposes_get",
@@ -8527,6 +9541,661 @@
     "summary": "Get Regime",
     "tags": [
      "privacy"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns": {
+   "get": {
+    "description": "The 50 newest campaigns with their progress.",
+    "operationId": "list_campaigns_v1_renotice_campaigns_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Campaigns",
+    "tags": [
+     "re-notice"
+    ]
+   },
+   "post": {
+    "description": "Draft a campaign against the published version of a notice. Nothing is sent until it is launched.",
+    "operationId": "create_campaign_v1_renotice_campaigns_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CampaignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Campaign",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/coverage": {
+   "get": {
+    "description": "How many people have a consent on file with no notice behind it, and have not been sent one by a campaign.",
+    "operationId": "coverage_v1_renotice_campaigns_coverage_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Coverage",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}": {
+   "get": {
+    "description": "Settings and progress of one campaign.",
+    "operationId": "get_campaign_v1_renotice_campaigns__campaign_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Campaign",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}/cancel": {
+   "post": {
+    "description": "End the campaign now. No consent expires because of it; links already sent keep working.",
+    "operationId": "cancel_v1_renotice_campaigns__campaign_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}/launch": {
+   "post": {
+    "description": "Start sending. The recipient list is fixed at the worker's next pass.",
+    "operationId": "launch_v1_renotice_campaigns__campaign_id__launch_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Launch",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}/pause": {
+   "post": {
+    "description": "Stop sending. Up to 2,000 messages already queued still go out; people can still answer.",
+    "operationId": "pause_v1_renotice_campaigns__campaign_id__pause_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pause",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}/preview": {
+   "get": {
+    "description": "Who would be reached today, and the message as it would read. Sends nothing.",
+    "operationId": "preview_v1_renotice_campaigns__campaign_id__preview_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "locale",
+      "required": false,
+      "schema": {
+       "default": "en-IN",
+       "title": "Locale",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Preview",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}/resume": {
+   "post": {
+    "description": "Carry on after a pause.",
+    "operationId": "resume_v1_renotice_campaigns__campaign_id__resume_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resume",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}/unreachable": {
+   "get": {
+    "description": "Your own references for the people no channel reached, as CSV, so they can be told by post or at a branch.\nFor the next page, pass the last recipient_id as `after`.",
+    "operationId": "unreachable_v1_renotice_campaigns__campaign_id__unreachable_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 10000,
+       "maximum": 100000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "After"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Unreachable",
+    "tags": [
+     "re-notice"
+    ]
+   }
+  },
+  "/v1/renotice-campaigns/{campaign_id}/verify": {
+   "get": {
+    "description": "Recompute the proof of who was notified and compare it with the audit log.",
+    "operationId": "verify_campaign_v1_renotice_campaigns__campaign_id__verify_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "campaign_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Campaign Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Campaign",
+    "tags": [
+     "re-notice"
     ]
    }
   },

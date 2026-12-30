@@ -14,6 +14,7 @@ It runs on PostgreSQL 16 and Python 3.11+, sends no telemetry, and works air-gap
 
 | Module | Code | What it does |
 | --- | --- | --- |
+| Existing customers (Section 5(2)) | `dpdp/modules/imports.py`, `campaigns.py` | Bulk CSV import of customers and the consents they gave earlier, with one audit entry and Merkle root per 5,000 rows; re-notice campaigns by email and SMS with a personal link, reminders, progress and proof of who was told. See [Import and re-notice](docs/modules/import.md) |
 | Consent and notices (Rules 3, 4) | `dpdp/modules/consent.py` | Purposes, versioned and hashed notices in English plus the 22 Eighth Schedule languages, an append-only hash-chained consent ledger, signed receipts, a fail-closed `verify` decision point, one-click withdrawal with halt acknowledgments, and Consent Manager webhooks and digests |
 | Identity, children and guardians (Rules 10 to 12) | `dpdp/modules/identity.py` | A tokenisation vault (no raw identifiers anywhere else), age gate, parent and lawful-guardian verification records, minor-mode policy (no tracking, profiling or targeted ads), crypto-shredding on erasure, and age-of-majority transition |
 | Rights and grievances (Sections 11 to 14, Rule 14) | `dpdp/modules/rights.py` | Access, correction, updating, erasure, nomination and grievance requests; SLA timers at 50%, 80% and 100% with DPO escalation; grievances capped at 90 days; access report listing processors |

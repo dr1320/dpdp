@@ -29,6 +29,7 @@ It runs on PostgreSQL 16 and Python 3.11+, sends no telemetry and works air-gapp
 
 | Area | Highlights |
 | --- | --- |
+| Import and re-notice | Bulk import of existing customers and past consents from CSV, then campaigns that send the Section 5(2) notice, collect answers from a personal link and prove who was told ([how](modules/import.md)) |
 | Consent and notices | Versioned, hashed notices in 23 languages; an append-only, hash-chained consent ledger; signed receipts; a fail-closed `verify` decision point; one-click withdrawal; Consent Manager integration |
 | Rights and grievances | Access, correction, erasure, nomination, grievances, plus GDPR and CCPA rights; SLA clocks with escalation; extensions and stop-the-clock where the law allows |
 | Retention and erasure | Retention policies, inactivity sweeps, a 48-hour pre-erasure notice, cascading erasure to systems and processors with receipts, legal holds, and an erasure journal for backup restores |

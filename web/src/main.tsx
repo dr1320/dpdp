@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import Console, { Callback } from "./console/Console";
 import Portal from "./portal/Portal";
+import Notice from "./portal/Notice";
 import Attestation from "./vendor/Attestation";
 import "./styles.css";
 
@@ -24,6 +25,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/console/callback" element={<Callback />} />
         <Route path="/console/*" element={<Console />} />
         <Route path="/portal/:slug" element={<Portal />} />
+        <Route path="/notice/:slug" element={<Notice />} />
         <Route path="/vendor/:token" element={<Attestation />} />
       </Routes>
     </BrowserRouter>

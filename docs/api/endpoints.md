@@ -77,6 +77,20 @@
 | `POST` | `/v1/sdf/audit-cycles/{cycle_id}/complete` | Close the cycle once the evidence is sealed and the annual DPIA is approved; opens the next cycle. |
 | `POST` | `/v1/sdf/audit-cycles/{cycle_id}/prepare` | Draft the annual DPIA with the period's facts filled in, and seal the evidence bundle (hash and signature). |
 
+## imports
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| `GET` | `/v1/imports` | The 100 newest imports with their counts. |
+| `POST` | `/v1/imports` | Open an import. Upload its parts next, then start it. |
+| `GET` | `/v1/imports/{import_id}` | Progress and counts of one import. |
+| `POST` | `/v1/imports/{import_id}/cancel` | Stop an import and delete the uploaded rows not applied yet. Parts already applied stay in the ledger. |
+| `GET` | `/v1/imports/{import_id}/issues` | Rows that were rejected or need attention, by line number. The values themselves are never repeated. |
+| `PUT` | `/v1/imports/{import_id}/parts/{part_no}` | Upload and check one CSV part: a header line and up to 5,000 rows. Nothing reaches the ledger until the import is |
+| `POST` | `/v1/imports/{import_id}/retry` | Try the failed parts of an import again. |
+| `POST` | `/v1/imports/{import_id}/start` | Hand the import to the worker. The ledger is append-only, so an import can't be undone, only superseded. |
+| `GET` | `/v1/imports/{import_id}/verify` | Recompute each part's Merkle root from the ledger and compare it with the one fixed in the audit log. |
+
 ## other
 
 | Method | Path | Summary |
@@ -128,6 +142,24 @@
 | `POST` | `/v1/privacy/opt-outs/revoke` | The consumer chose to opt back in (their own, separate action; never inferred). |
 | `GET` | `/v1/regimes` | List Regimes |
 | `GET` | `/v1/regimes/{code}` | Get Regime |
+
+## re-notice
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| `GET` | `/v1/public/{tenant_slug}/renotice` | The notice and choices behind a personal link. Send the part of the link after # as `Authorization: Bearer`. |
+| `POST` | `/v1/public/{tenant_slug}/renotice` | Keep or withdraw each consent. A consent that is kept is recorded afresh against the notice just shown. |
+| `GET` | `/v1/renotice-campaigns` | The 50 newest campaigns with their progress. |
+| `POST` | `/v1/renotice-campaigns` | Draft a campaign against the published version of a notice. Nothing is sent until it is launched. |
+| `GET` | `/v1/renotice-campaigns/coverage` | How many people have a consent on file with no notice behind it, and have not been sent one by a campaign. |
+| `GET` | `/v1/renotice-campaigns/{campaign_id}` | Settings and progress of one campaign. |
+| `POST` | `/v1/renotice-campaigns/{campaign_id}/cancel` | End the campaign now. No consent expires because of it; links already sent keep working. |
+| `POST` | `/v1/renotice-campaigns/{campaign_id}/launch` | Start sending. The recipient list is fixed at the worker's next pass. |
+| `POST` | `/v1/renotice-campaigns/{campaign_id}/pause` | Stop sending. Up to 2,000 messages already queued still go out; people can still answer. |
+| `GET` | `/v1/renotice-campaigns/{campaign_id}/preview` | Who would be reached today, and the message as it would read. Sends nothing. |
+| `POST` | `/v1/renotice-campaigns/{campaign_id}/resume` | Carry on after a pause. |
+| `GET` | `/v1/renotice-campaigns/{campaign_id}/unreachable` | Your own references for the people no channel reached, as CSV, so they can be told by post or at a branch. |
+| `GET` | `/v1/renotice-campaigns/{campaign_id}/verify` | Recompute the proof of who was notified and compare it with the audit log. |
 
 ## retention-erasure
 

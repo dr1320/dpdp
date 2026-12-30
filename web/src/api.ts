@@ -12,10 +12,11 @@ export const consoleToken = {
 };
 
 export async function call<T = any>(method: string, path: string, body?: unknown, token?: string | null): Promise<T> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const csv = body instanceof Blob;  // an import part
+  const headers: Record<string, string> = { "Content-Type": csv ? "text/csv" : "application/json" };
   const t = token === undefined ? consoleToken.get() : token;
   if (t) headers.Authorization = `Bearer ${t}`;
-  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : csv ? body : JSON.stringify(body) });
   const ct = res.headers.get("content-type") || "";
   const data = ct.includes("json") ? await res.json() : await res.blob();
   if (!res.ok) throw new ApiError(res.status, data);

@@ -54,6 +54,18 @@ const en = {
   t_completion: "Complete missing data", t_erasure: "Erase my data", t_nomination: "Nominate someone", t_grievance: "Raise a grievance",
   s_granted: "given", s_withdrawn: "withdrawn", s_denied: "not given", s_expired: "expired", "s_not given": "not given",
   language: "Language",
+  n_title: "How we use your personal data",
+  n_legacy: "You agreed to {org} using your personal data before India's Digital Personal Data Protection Act applied. Here is what we use and why. Choose whether to keep or withdraw each consent.",
+  n_updated: "We have updated our notice. Here is what we use and why. Choose whether to keep or withdraw each consent.",
+  n_keep: "If you do nothing, your consent stays in place. You can withdraw it at any time.",
+  n_expire: "If you do not answer by {d}, we will treat your consent as ended for these uses.",
+  n_used: "Data used:", n_for: "What it is for:", n_now: "Now:",
+  n_choice: "Your choice", n_choice_keep: "Keep my consent", n_choice_stop: "Withdraw my consent",
+  n_save: "Save my choices", n_saved: "Your choices are saved.", n_change: "You can change them here or in the privacy portal at any time.",
+  n_guardian: "This account belongs to a child or a person with a guardian. A verified parent or guardian can decide in the privacy portal.",
+  n_bad: "This link is not valid or has expired. You can still see and change your choices in the privacy portal.",
+  n_rights: "Your other rights", n_board: "Complain to the Data Protection Board of India", n_portal: "Open the privacy portal",
+  n_english: "This part is shown in another language because no translation is available yet.",
 };
 
 const hi: Partial<typeof en> = {
@@ -108,6 +120,18 @@ const hi: Partial<typeof en> = {
   t_completion: "अधूरा डेटा पूरा करें", t_erasure: "मेरा डेटा मिटाएँ", t_nomination: "किसी को नामांकित करें", t_grievance: "शिकायत दर्ज करें",
   s_granted: "दी गई", s_withdrawn: "वापस ली गई", s_denied: "नहीं दी गई", s_expired: "समाप्त", "s_not given": "नहीं दी गई",
   language: "भाषा",
+  n_title: "हम आपके व्यक्तिगत डेटा का उपयोग कैसे करते हैं",
+  n_legacy: "भारत का डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम लागू होने से पहले आपने {org} को अपने व्यक्तिगत डेटा के उपयोग की सहमति दी थी। हम क्या और क्यों उपयोग करते हैं, यह नीचे दिया है। हर सहमति को बनाए रखने या वापस लेने का विकल्प चुनें।",
+  n_updated: "हमने अपनी सूचना अपडेट की है। हम क्या और क्यों उपयोग करते हैं, यह नीचे दिया है। हर सहमति को बनाए रखने या वापस लेने का विकल्प चुनें।",
+  n_keep: "यदि आप कुछ नहीं करते हैं, तो आपकी सहमति बनी रहेगी। आप इसे कभी भी वापस ले सकते हैं।",
+  n_expire: "यदि आप {d} तक उत्तर नहीं देते हैं, तो हम इन उपयोगों के लिए आपकी सहमति समाप्त मानेंगे।",
+  n_used: "उपयोग किया गया डेटा:", n_for: "किसलिए:", n_now: "अभी:",
+  n_choice: "आपका विकल्प", n_choice_keep: "मेरी सहमति बनाए रखें", n_choice_stop: "मेरी सहमति वापस लें",
+  n_save: "मेरे विकल्प सहेजें", n_saved: "आपके विकल्प सहेज लिए गए हैं।", n_change: "आप इन्हें यहाँ या गोपनीयता पोर्टल में कभी भी बदल सकते हैं।",
+  n_guardian: "यह खाता किसी बच्चे या अभिभावक वाले व्यक्ति का है। सत्यापित माता-पिता या अभिभावक गोपनीयता पोर्टल में निर्णय ले सकते हैं।",
+  n_bad: "यह लिंक मान्य नहीं है या इसकी अवधि समाप्त हो गई है। आप गोपनीयता पोर्टल में अपने विकल्प देख और बदल सकते हैं।",
+  n_rights: "आपके अन्य अधिकार", n_board: "भारतीय डेटा संरक्षण बोर्ड में शिकायत करें", n_portal: "गोपनीयता पोर्टल खोलें",
+  n_english: "यह भाग दूसरी भाषा में दिखाया गया है क्योंकि इसका अनुवाद अभी उपलब्ध नहीं है।",
 };
 
 const DICTS: Record<Lang, Partial<typeof en>> = { en, hi };
