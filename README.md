@@ -197,6 +197,10 @@ The tests create a scratch database. They exercise RLS, triggers and grants agai
 - **More laws.** Brazil's LGPD, Canada's PIPEDA, Singapore's PDPA and other US state laws need their own packs. Each one is a JSON file plus tests, not a code change. HIPAA, PCI DSS and sector rules need new features as well as packs.
 - **DigiLocker onboarding.** Register as a DigiLocker partner to get client credentials. The mock verifier is refused when `DPDP_ENV=production`.
 
+## Licence
+
+The core is free under the [GNU AGPL, version 3 only](LICENSE). If you modify it and let people use it over a network, you must offer them your source. Organisations that cannot accept those terms can ask for a commercial licence. Ready-made connectors, SSO extras beyond OIDC, and support are paid. See [Licensing](docs/licensing.md) for the split and [Contributing](CONTRIBUTING.md) before sending code.
+
 ## Legal note
 
 Rule numbers and timelines follow the DPDP Rules, 2025 as notified on 13 November 2025. Most obligations apply from 13 May 2027. Before you rely on the Third Schedule periods, user thresholds and Board filing formats, check them against the Gazette text and with counsel.

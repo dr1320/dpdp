@@ -60,7 +60,7 @@ jobs:
             org.opencontainers.image.version=${{ steps.vars.outputs.version }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.licenses=Proprietary
+            org.opencontainers.image.licenses=AGPL-3.0-only
       - uses: sigstore/cosign-installer@v3
       - name: Sign the image (keyless, GitHub OIDC)
         run: cosign sign --yes "${{ steps.vars.outputs.image }}@${{ steps.build.outputs.digest }}"
@@ -110,6 +110,7 @@ jobs:
           python -m build --outdir dist
       - name: Helm chart (file, and OCI chart on ghcr.io)
         run: |
+          cp LICENSE deploy/helm/dpdp-platform/LICENSE      # so the packaged chart carries the licence text
           helm package deploy/helm/dpdp-platform --version "${{ steps.vars.outputs.version }}" \
             --app-version "${{ steps.vars.outputs.version }}" --destination dist
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -120,7 +121,7 @@ jobs:
           kit="dpdp-deploy-kit-$v"
           mkdir -p "build/$kit"
           git archive HEAD deploy scripts/bootstrap.py scripts/migrate.py scripts/verify_audit_export.py \
-            scripts/e2e_journey.py scripts/e2e_docker.py migrations docs README.md .env.example | tar -x -C "build/$kit"
+            scripts/e2e_journey.py scripts/e2e_docker.py migrations docs README.md LICENSE THIRD-PARTY-NOTICES.md .env.example | tar -x -C "build/$kit"
           sed -i "s|^DPDP_IMAGE=.*|DPDP_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dpdp:$v|" "build/$kit/deploy/compose/.env.example"
           tar -C build -czf "dist/$kit.tar.gz" "$kit"
           (cd build && zip -qr "../dist/$kit.zip" "$kit")

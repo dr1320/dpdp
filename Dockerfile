@@ -14,7 +14,7 @@ RUN npx tsc --noEmit && npx vite build --outDir /ui --emptyOutDir
 
 FROM ${BASE_IMAGE} AS build
 WORKDIR /src
-COPY pyproject.toml ./
+COPY pyproject.toml LICENSE THIRD-PARTY-NOTICES.md ./
 COPY dpdp ./dpdp
 RUN --mount=type=secret,id=ca,required=false sh -c '[ -f /run/secrets/ca ] && export PIP_CERT=/run/secrets/ca; pip install --no-cache-dir --prefix=/install ".[s3]"'
 
@@ -27,6 +27,7 @@ COPY dpdp ./dpdp
 COPY --from=ui /ui ./dpdp/static/ui
 COPY migrations ./migrations
 COPY scripts ./scripts
+COPY LICENSE THIRD-PARTY-NOTICES.md ./
 USER 10001
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"

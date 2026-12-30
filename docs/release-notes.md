@@ -20,6 +20,10 @@ Publishing a release on GitHub runs the `release` workflow, which builds these a
 
 To publish a new version: update `version` in `pyproject.toml` and `deploy/helm/dpdp-platform/Chart.yaml`, add a section here, merge to `main`, then on GitHub go to *Releases → Draft a new release*, create the tag (for example `v1.6.0`) on `main`, and click *Publish release*. The packages appear on the release within about 20 minutes. To rebuild the packages of an existing release, run *Actions → release → Run workflow* with its tag.
 
+## Unreleased
+
+- **Licence:** the core is now open source under the GNU AGPL, version 3 only, with a commercial licence as an alternative. Earlier releases are not covered. See [Licensing](licensing.md).
+
 ## 1.5.1 (23 December 2026)
 
 Fixes found by testing a production-style installation end to end. Upgrade from 1.5 needs no migration. The first release built by the new release workflow, with every package in the table above.

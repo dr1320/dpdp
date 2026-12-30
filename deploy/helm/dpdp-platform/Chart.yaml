@@ -4,3 +4,5 @@ description: Self-hosted DPDP Act 2023 / Rules 2025 compliance platform
 type: application
 version: 1.5.1
 appVersion: "1.5.1"
+annotations:
+  artifacthub.io/license: AGPL-3.0-only
