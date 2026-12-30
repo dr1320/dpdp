@@ -170,11 +170,22 @@ def void_event(event_id: uuid.UUID, body: VoidIn, caller: Caller = Depends(WRITE
 
 @router.get("/events")
 def list_events(principal_ref: str, caller: Caller = Depends(READ)):
+    """Events recorded for one person. The reference is part of the URL here; the POST form keeps it out."""
     with db.tx(caller.tenant_id, caller.actor) as cur:
         p = identity.resolve(cur, caller.tenant_id, principal_ref)
         if not p:
             raise Problem(404, "principal_not_found")
         return events_of(cur, caller.tenant_id, p["principal_token"])
+
+
+class EventsLookup(BaseModel):
+    principal_ref: str = Field(min_length=1, max_length=256)
+
+
+@router.post("/events/lookup")
+def lookup_events(body: EventsLookup, caller: Caller = Depends(READ)):
+    """The same list as the GET form, with the person's reference in the body so that no access log records it."""
+    return list_events(body.principal_ref, caller)
 
 
 # ------------------------------------------------------------------ data kept past an erasure

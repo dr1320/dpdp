@@ -22,7 +22,7 @@ Enter the provider's own detection time as `detected_at`; if you learn of it fou
 DPDP lets you keep what another law requires (section 8(7)). While a pack is on, an erasure keeps the data its rules cover, restricted, and erases the rest of each system's data.
 
 1. **Match your data map.** A rule finds records by data category. `GET /v1/retention/statutory` shows how many assets each rule covers. If yours have other names, set them with `PUT /v1/retention/statutory/{pack}/{rule}`. **A rule that matches nothing protects nothing**, and the compliance overview shows it as a gap.
-2. **Record when each period starts** with `POST /v1/retention/events`: `relationship_ended`, `last_transaction`, `policies_ended` or `claim_settled` (with the amount, which decides the period). The first and third mean the customer's *last* account or policy. Until the date is known the data is kept.
+2. **Record when each period starts** with `POST /v1/retention/events` (list what is recorded for someone with `POST /v1/retention/events/lookup`): `relationship_ended`, `last_transaction`, `policies_ended` or `claim_settled` (with the amount, which decides the period). The first and third mean the customer's *last* account or policy. Until the date is known the data is kept.
 3. **Release what is due.** `GET /v1/retention/held` recalculates the date for everything kept. Nothing is erased by the passing of time: someone presses "Erase now" (`POST /v1/retention/held/{task}/release`), which is refused while a rule or legal hold still applies.
 
 Where rules overlap, the latest date wins. A wrong date is voided with a reason, and stays in the record. If a customer comes back, void the date the relationship ended.

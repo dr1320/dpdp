@@ -20,6 +20,10 @@ Publishing a release on GitHub runs the `release` workflow, which builds these a
 
 To publish a new version: update `version` in `pyproject.toml` and `deploy/helm/dpdp-platform/Chart.yaml`, add a section here, merge to `main`, then on GitHub go to *Releases → Draft a new release*, create the tag (for example `v1.6.0`) on `main`, and click *Publish release*. The packages appear on the release within about 20 minutes. To rebuild the packages of an existing release, run *Actions → release → Run workflow* with its tag.
 
+## Unreleased
+
+- New `POST /v1/retention/events/lookup` lists the retention events recorded for a person with the reference in the body, so no proxy can log it. The GET form still works.
+
 ## 1.6.0
 
 Upgrade from 1.5.1: run the migrations before starting the new version (`012_import_renotice.sql` and `013_sector_rules.sql`; `docker compose run --rm migrate`, or the Ansible `upgrade.yml` playbook does it). Tested by upgrading a running 1.5.1 installation with data in place.

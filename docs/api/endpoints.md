@@ -179,8 +179,9 @@
 | `POST` | `/v1/legal-holds` | Place Hold |
 | `POST` | `/v1/legal-holds/{hold_id}/release` | Release Hold |
 | `POST` | `/v1/retention-policies` | Create Policy |
-| `GET` | `/v1/retention/events` | List Events |
+| `GET` | `/v1/retention/events` | Events recorded for one person. The reference is part of the URL here; the POST form keeps it out. |
 | `POST` | `/v1/retention/events` | Record the date a statutory retention period starts. |
+| `POST` | `/v1/retention/events/lookup` | The same list as the GET form, with the person's reference in the body so that no access log records it. |
 | `POST` | `/v1/retention/events/{event_id}/void` | Withdraw a wrong date, or one that no longer holds because the customer came back. |
 | `GET` | `/v1/retention/held` | Data kept after an erasure because a sector rule requires it, recalculated from the dates now on record. |
 | `POST` | `/v1/retention/held/{task_id}/release` | Erase data whose statutory period has ended. Refused while any rule or legal hold still applies. |
