@@ -6,7 +6,7 @@ A self-hosted platform that gives a Data Fiduciary the controls and evidence the
 | --- | --- |
 | ![Compliance overview](docs/assets/screenshots/console-compliance-overview.png) | ![Privacy portal](docs/assets/screenshots/portal-choices.png) |
 
-**Documentation: https://dramitsinghindia.github.io/dpdp/** (also readable right here on GitHub in [`docs/`](docs/index.md), and as a PDF from the latest [docs workflow run](https://github.com/dramitsinghindia/dpdp/actions/workflows/docs.yml) under Artifacts).
+**Documentation: https://dr1320.github.io/dpdp/** (also readable right here on GitHub in [`docs/`](docs/index.md), and as a PDF from the latest [docs workflow run](https://github.com/dr1320/dpdp/actions/workflows/docs.yml) under Artifacts).
 
 It runs on PostgreSQL 16 and Python 3.11+, sends no telemetry, and works air-gapped. It ships a web console for the DPO team, a self-service portal for Data Principals, and a vendor attestation portal, all served by the API at `/ui/`.
 
@@ -62,7 +62,7 @@ If Docker Hub is unreachable, build with a mirror: `docker build --build-arg BAS
 
 ### Linux servers (Ansible) and air-gapped sites
 
-`deploy/ansible` installs the platform on plain Linux servers: OS hardening, NIC/NPL time sync for CERT-In, Docker, PostgreSQL 16 with a streaming replica, TLS, the production Compose stack (`deploy/compose`), migrations and daily backups. For networks with no internet, each release ships an air-gapped bundle with every image, the playbooks and an offline installer (`scripts/make_airgap_bundle.sh` builds one). Release images are built for Intel and ARM, signed with cosign, and come with an SBOM. See [Linux servers with Ansible](https://dramitsinghindia.github.io/dpdp/operations-guide/ansible/) and [Scaling](https://dramitsinghindia.github.io/dpdp/operations-guide/scaling/).
+`deploy/ansible` installs the platform on plain Linux servers: OS hardening, NIC/NPL time sync for CERT-In, Docker, PostgreSQL 16 with a streaming replica, TLS, the production Compose stack (`deploy/compose`), migrations and daily backups. For networks with no internet, each release ships an air-gapped bundle with every image, the playbooks and an offline installer (`scripts/make_airgap_bundle.sh` builds one). Release images are built for Intel and ARM, signed with cosign, and come with an SBOM. See [Linux servers with Ansible](https://dr1320.github.io/dpdp/operations-guide/ansible/) and [Scaling](https://dr1320.github.io/dpdp/operations-guide/scaling/).
 
 ### Configuration
 
@@ -118,7 +118,7 @@ Keys expire (default 365 days, `expires_in_days` when issuing). The console's AP
 
 ### Monitoring
 
-Every response carries `X-Request-ID` (a valid incoming one is kept), and logs are JSON lines with that id. `GET /metrics` serves Prometheus text: request counts and latency by route, consent decisions by outcome, and compliance gauges per tenant (scores, overdue requests and breach duties, the audit chain). Nothing is sent anywhere; you scrape it. An optional add-on, off by default, bundles Prometheus with alert rules and Grafana with three dashboards (executive, compliance operations, platform health) in Compose (`--profile monitoring`) and Helm (`monitoring.enabled=true`). See [Monitoring](https://dramitsinghindia.github.io/dpdp/operations-guide/monitoring/).
+Every response carries `X-Request-ID` (a valid incoming one is kept), and logs are JSON lines with that id. `GET /metrics` serves Prometheus text: request counts and latency by route, consent decisions by outcome, and compliance gauges per tenant (scores, overdue requests and breach duties, the audit chain). Nothing is sent anywhere; you scrape it. An optional add-on, off by default, bundles Prometheus with alert rules and Grafana with three dashboards (executive, compliance operations, platform health) in Compose (`--profile monitoring`) and Helm (`monitoring.enabled=true`). See [Monitoring](https://dr1320.github.io/dpdp/operations-guide/monitoring/).
 
 ### Housekeeping
 

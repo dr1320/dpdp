@@ -31,7 +31,7 @@ Docker end-to-end: image dpdp:e2e, https://localhost:8443, journey 12/12 passed,
 
 | Option | Use |
 | --- | --- |
-| `--image ghcr.io/dramitsinghindia/dpdp:1.5` | Test a published image instead of building one |
+| `--image ghcr.io/dr1320/dpdp:1.5` | Test a published image instead of building one |
 | `--browser` | Also run the browser and accessibility tests. Needs Node.js 20, `npm ci` and `npx playwright install chromium` in `web/`, and `pip install -e .` |
 | `--monitoring` | Also start Prometheus and Grafana |
 | `--keep` | Leave everything running afterwards, so you can look around in the console. The command to stop it is printed |
