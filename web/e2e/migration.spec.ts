@@ -58,6 +58,6 @@ test("import existing customers, re-notice them, and answer from the personal li
   await expect(page.getByText("Your choices are saved.")).toBeVisible();
   await expect(page.getByText("withdrawn", { exact: true })).toBeVisible();
   await expectAccessible(page, "notice page, answered");
-  await page.goto(`/ui/notice/${state().slug}/not-a-real-link`);
+  await page.goto(`/ui/notice/${state().slug}#not-a-real-link`);
   await expect(page.getByRole("alert")).toContainText("not valid or has expired");
 });

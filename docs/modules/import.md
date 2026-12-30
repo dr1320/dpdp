@@ -43,7 +43,7 @@ Nothing reaches the ledger until the import is started. The ledger is append-onl
 
 ### What an import will not do
 
-- **Bring back a consent someone refused or withdrew on this platform.** Those rows are listed as `refused_or_withdrawn_here`.
+- **Bring back a consent someone refused or withdrew on this platform.** If the file has a later date than the refusal, the row is listed as `refused_or_withdrawn_here`; if it is older, it counts as already up to date.
 - **Depend on row order.** The latest decision for each person and purpose wins. On the same date, a refusal or withdrawal beats a grant. Importing the same file twice changes nothing.
 - **Overwrite contact details** already on file. It only fills gaps.
 - **Record a child's consent.** The child is added, and the row is listed as `guardian_consent_needed`.
@@ -101,7 +101,7 @@ SMS in India needs DLT registration. Put the registered text in `sms`, and map t
 
 ### Links
 
-Links are signed, work for a year, and are created at the moment of sending, so they are not stored in the database. Anyone holding a link can see which uses that person agreed to and change them, but sees no name, contact detail or account data. Opening a link changes no consent.
+Links are signed, work for a year, and are created at the moment of sending, so they are not stored in the database. The secret part comes after a `#`, which browsers do not send to servers, so it does not end up in access logs either. Anyone holding a link can see which uses that person agreed to and change them, but sees no name, contact detail or account data. Opening a link changes no consent.
 
 ### Proof
 

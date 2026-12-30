@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api, qs } from "../api";
 import { Badge, Err, fmtDate, useAction, useLoad } from "../ui";
 import { translator } from "./i18n";
@@ -12,12 +12,17 @@ const LANGUAGES: [string, string][] = [["en-IN", "English"], ["as-IN", "অস�
 
 /** The page behind a personal link in a re-notice message: read the notice, then keep or withdraw each consent. */
 export default function Notice() {
-  const { slug = "", token = "" } = useParams();
+  const { slug = "" } = useParams();
+  const token = useLocation().hash.slice(1);  // after the #, so it is never in a server's access log
+  return <Page key={token} slug={slug} token={token} />;
+}
+
+function Page({ slug, token }: { slug: string; token: string }) {
   const [locale, setLocale] = useState("");
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<any>(null);
-  const url = `/v1/public/${slug}/renotice/${token}`;
-  const page = useLoad(() => api.get(url + qs({ locale }), null), [url, locale]);
+  const url = `/v1/public/${slug}/renotice`;
+  const page = useLoad(() => api.get(url + qs({ locale }), token), [url, locale]);
   const a = useAction();
   const d = page.data && saved ? { ...page.data, items: page.data.items.map((i: any) => ({ ...i, status: saved.items.find((s: any) => s.purpose === i.purpose)?.status ?? i.status })) } : page.data;
   const shown = locale || d?.locale || "en-IN";
@@ -30,7 +35,7 @@ export default function Notice() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const decisions = d.items.filter((i: any) => picked[i.purpose]).map((i: any) => ({ purpose: i.purpose, status: picked[i.purpose] }));
-    const r = await a.run(() => api.post(url, { decisions, locale: shown }, null));
+    const r = await a.run(() => api.post(url, { decisions, locale: shown }, token));
     if (r) { setSaved(r); setPicked({}); window.scrollTo(0, 0); }
   };
   return (

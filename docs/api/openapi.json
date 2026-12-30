@@ -9201,10 +9201,10 @@
     ]
    }
   },
-  "/v1/public/{tenant_slug}/renotice/{token}": {
+  "/v1/public/{tenant_slug}/renotice": {
    "get": {
-    "description": "The notice and choices behind a personal link. Reading it changes no consent.",
-    "operationId": "open_notice_v1_public__tenant_slug__renotice__token__get",
+    "description": "The notice and choices behind a personal link. Send the part of the link after # as `Authorization: Bearer`.\nReading it changes no consent.",
+    "operationId": "open_notice_v1_public__tenant_slug__renotice_get",
     "parameters": [
      {
       "in": "path",
@@ -9212,15 +9212,6 @@
       "required": true,
       "schema": {
        "title": "Tenant Slug",
-       "type": "string"
-      }
-     },
-     {
-      "in": "path",
-      "name": "token",
-      "required": true,
-      "schema": {
-       "title": "Token",
        "type": "string"
       }
      },
@@ -9238,6 +9229,22 @@
         }
        ],
        "title": "Locale"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
       }
      }
     ],
@@ -9268,7 +9275,7 @@
    },
    "post": {
     "description": "Keep or withdraw each consent. A consent that is kept is recorded afresh against the notice just shown.",
-    "operationId": "answer_notice_v1_public__tenant_slug__renotice__token__post",
+    "operationId": "answer_notice_v1_public__tenant_slug__renotice_post",
     "parameters": [
      {
       "in": "path",
@@ -9280,12 +9287,19 @@
       }
      },
      {
-      "in": "path",
-      "name": "token",
-      "required": true,
+      "in": "header",
+      "name": "authorization",
+      "required": false,
       "schema": {
-       "title": "Token",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
       }
      }
     ],

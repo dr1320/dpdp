@@ -269,7 +269,7 @@ class Sink:
         return "ok"
 
     def token(self, to):
-        return next(b for t, _, b, _ in reversed(self.sent) if t == to).split("/ui/notice/")[1].split()[0].split("/")[1]
+        return next(b for t, _, b, _ in reversed(self.sent) if t == to).split("/ui/notice/")[1].split()[0].split("#")[1]
 
 
 @pytest.fixture()
@@ -329,17 +329,18 @@ def test_campaign_end_to_end(seeded, sinks, client):
     with db.tx(api.tenant_id) as cur:  # links are never stored
         assert sinks["email"].token("p1@x.example") not in str(cur.execute("SELECT rendered FROM notify.messages").fetchall())
 
-    url = lambda who: f"/v1/public/{api.slug}/renotice/{sinks['email'].token(who)}"  # noqa: E731
-    page = client.get(url("p1@x.example")).json()
+    url = f"/v1/public/{api.slug}/renotice"
+    bearer = {"headers": {"Authorization": f"Bearer {sinks['email'].token('p1@x.example')}"}}
+    page = client.get(url, **bearer).json()
     assert {i["purpose"]: i["status"] for i in page["items"]} == {"marketing_email": "granted", "personalised_ads": "granted"}
     assert page["locale"] == "hi-IN" and page["no_response"] == "expire" and page["legacy"]
     assert decision(api, "p1")["consent_seq"] == 1  # opening the link changed nothing
-    r = client.post(url("p1@x.example"), json={"decisions": [{"purpose": "marketing_email", "status": "granted"}]})
+    r = client.post(url, **bearer, json={"decisions": [{"purpose": "marketing_email", "status": "granted"}]})
     assert r.json()["title"] == "undecided"
     both = {"decisions": [{"purpose": "marketing_email", "status": "granted"}, {"purpose": "personalised_ads", "status": "withdrawn"}]}
-    r = client.post(url("p1@x.example"), json={**both, "locale": "hi-IN"})
+    r = client.post(url, **bearer, json={**both, "locale": "hi-IN"})
     assert r.status_code == 200 and r.json()["response"] == "partly_withdrawn", r.text
-    client.post(url("p1@x.example"), json=both)  # a double click records nothing new
+    client.post(url, **bearer, json=both)  # a double click records nothing new
     d = decision(api, "p1")
     assert d["decision"] == "allow" and d["consent_seq"] == 2
     assert decision(api, "p1", "personalised_ads")["reason"] == "withdrawn"
@@ -418,17 +419,19 @@ def test_links_cannot_be_forged_or_used_for_another_tenant(seeded, sinks, client
     tick(api)
     tok = sinks["email"].token("p2@x.example")
     assert "Hello from " in sinks["email"].sent[-1][2] or any("Hello from " in b and "{org.__class__}" in b for _, _, b, _ in sinks["email"].sent)
-    assert client.get(f"/v1/public/{api.slug}/renotice/{tok}").status_code == 200
+    def opened(t, slug=api.slug):
+        return client.get(f"/v1/public/{slug}/renotice", headers={"Authorization": f"Bearer {t}".encode()}).status_code
+    assert opened(tok) == 200 and client.get(f"/v1/public/{api.slug}/renotice").status_code == 404
     bad = "A" if tok[0] != "A" else "B"
     for t in (tok[:22] + "AAAA" + tok[26:], bad + tok[1:], tok[:22], "x", "é", "a" * 500):
-        assert client.get(f"/v1/public/{api.slug}/renotice/{t}").status_code == 404, t
+        assert opened(t) == 404, t
     slug2 = "z" + api.slug
     _tenant(slug2)
-    assert client.get(f"/v1/public/{slug2}/renotice/{tok}").status_code == 404
+    assert opened(tok, slug2) == 404
     from dpdp.modules import identity
     with db.tx(api.tenant_id) as cur:
         identity.shred(cur, api.tenant_id, identity.resolve(cur, api.tenant_id, "p2")["principal_token"])
-    assert client.get(f"/v1/public/{api.slug}/renotice/{tok}").status_code == 404
+    assert opened(tok) == 404
 
 
 def test_campaign_input_checks(seeded):
@@ -451,7 +454,7 @@ def test_answers_while_the_worker_closes_the_campaign(seeded, sinks, client):
 
     def answer(k):
         for i in range(k, n, 2):
-            r = client.post(f"/v1/public/{api.slug}/renotice/{sinks['email'].token(f'q{i}@x.example')}",
+            r = client.post(f"/v1/public/{api.slug}/renotice", headers={"Authorization": f"Bearer {sinks['email'].token(f'q{i}@x.example')}"},
                             json={"decisions": [{"purpose": "marketing_email", "status": "granted"}]})
             codes.append(r.status_code)
     ts = [threading.Thread(target=answer, args=(k,)) for k in (0, 1)]

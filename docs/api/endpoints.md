@@ -147,8 +147,8 @@
 
 | Method | Path | Summary |
 | --- | --- | --- |
-| `GET` | `/v1/public/{tenant_slug}/renotice/{token}` | The notice and choices behind a personal link. Reading it changes no consent. |
-| `POST` | `/v1/public/{tenant_slug}/renotice/{token}` | Keep or withdraw each consent. A consent that is kept is recorded afresh against the notice just shown. |
+| `GET` | `/v1/public/{tenant_slug}/renotice` | The notice and choices behind a personal link. Send the part of the link after # as `Authorization: Bearer`. |
+| `POST` | `/v1/public/{tenant_slug}/renotice` | Keep or withdraw each consent. A consent that is kept is recorded afresh against the notice just shown. |
 | `GET` | `/v1/renotice-campaigns` | The 50 newest campaigns with their progress. |
 | `POST` | `/v1/renotice-campaigns` | Draft a campaign against the published version of a notice. Nothing is sent until it is launched. |
 | `GET` | `/v1/renotice-campaigns/coverage` | How many people have a consent on file with no notice behind it, and have not been sent one by a campaign. |

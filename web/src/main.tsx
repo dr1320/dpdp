@@ -25,7 +25,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/console/callback" element={<Callback />} />
         <Route path="/console/*" element={<Console />} />
         <Route path="/portal/:slug" element={<Portal />} />
-        <Route path="/notice/:slug/:token" element={<Notice />} />
+        <Route path="/notice/:slug" element={<Notice />} />
         <Route path="/vendor/:token" element={<Attestation />} />
       </Routes>
     </BrowserRouter>

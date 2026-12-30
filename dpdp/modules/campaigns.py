@@ -18,7 +18,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 from fastapi.responses import PlainTextResponse
 from psycopg import Cursor
 from pydantic import BaseModel, Field, field_validator
@@ -86,8 +86,9 @@ def link_token(cur: Cursor, tid, recipient_id: uuid.UUID) -> str:
 
 
 def with_link(cur: Cursor, tid, recipient_id: uuid.UUID, rendered: dict) -> dict:
+    # The secret follows a '#', which browsers never send, so it stays out of proxy and server access logs.
     slug = cur.execute("SELECT slug FROM core.tenants WHERE tenant_id=%s", (tid,)).fetchone()["slug"]
-    url = f"{settings().public_base_url.rstrip('/')}/ui/notice/{slug}/{link_token(cur, tid, recipient_id)}"
+    url = f"{settings().public_base_url.rstrip('/')}/ui/notice/{slug}#{link_token(cur, tid, recipient_id)}"
     return {**rendered, "body": rendered["body"].replace("{link}", url)}
 
 
@@ -639,6 +640,10 @@ def _tenant(slug: str):
     return tid
 
 
+def _bearer(authorization: str | None = Header(default=None)) -> str:
+    return (authorization or "").removeprefix("Bearer ").strip()
+
+
 def _page(cur: Cursor, tid, r: dict, c: dict, p: dict, locale: str) -> dict:
     n = consent._render_notice(cur, tid, c["notice_code"], locale, c["notice_version"])
     have = {s["code"]: s["status"] for s in cur.execute(
@@ -654,9 +659,10 @@ def _page(cur: Cursor, tid, r: dict, c: dict, p: dict, locale: str) -> dict:
             "responded_at": r["responded_at"]}
 
 
-@router.get("/v1/public/{tenant_slug}/renotice/{token}")
-def open_notice(tenant_slug: str, token: str, locale: str | None = None):
-    """The notice and choices behind a personal link. Reading it changes no consent."""
+@router.get("/v1/public/{tenant_slug}/renotice")
+def open_notice(tenant_slug: str, locale: str | None = None, token: str = Depends(_bearer)):
+    """The notice and choices behind a personal link. Send the part of the link after # as `Authorization: Bearer`.
+    Reading it changes no consent."""
     tid = _tenant(tenant_slug)
     with db.tx(tid, "renotice") as cur:
         r, c, p = _open_link(cur, tid, token)
@@ -675,8 +681,8 @@ class AnswerIn(BaseModel):
     locale: str = "en-IN"
 
 
-@router.post("/v1/public/{tenant_slug}/renotice/{token}")
-def answer_notice(tenant_slug: str, token: str, body: AnswerIn):
+@router.post("/v1/public/{tenant_slug}/renotice")
+def answer_notice(tenant_slug: str, body: AnswerIn, token: str = Depends(_bearer)):
     """Keep or withdraw each consent. A consent that is kept is recorded afresh against the notice just shown."""
     tid = _tenant(tenant_slug)
     wanted = {d.purpose: d.status for d in body.decisions}
