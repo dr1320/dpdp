@@ -19,16 +19,34 @@ import os
 import pathlib
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
+from typing import TypeVar
 
 from dpdp.config import settings
 from dpdp.core.errors import Problem
 
+D = TypeVar("D", bound=date)  # a date or a datetime
 PACK_DIR = pathlib.Path(__file__).resolve().parent
 REQUEST_TYPES = ("access", "correction", "completion", "updating", "erasure", "nomination", "grievance",
                  "restriction", "portability", "objection", "opt_out", "limit_sensitive")
 ALL_BASES = ("consent", "legitimate_use", "contract", "legal_obligation", "vital_interests", "public_task",
              "legitimate_interests", "notice")
 _DURATION_KEYS = {"days", "months", "hours", "business_days", "setting", "rule", "cap_days", "from"}
+
+
+RETENTION_EVENTS = ("relationship_ended", "last_transaction", "policies_ended", "claim_settled")
+
+
+def _validate_sector(p: dict, where: str) -> None:
+    """The parts only sector packs have: statutory retention rules and outsourcing duties."""
+    for r in p.get("retention", []):
+        if not {"id", "label", "ref", "categories", "from"} <= set(r) or ("years" in r) == ("bands" in r):
+            raise ValueError(f"{where}: retention rule needs id, label, ref, categories, from, and either years or bands")
+        if not {r["from"], *r.get("also", [])} <= set(RETENTION_EVENTS):
+            raise ValueError(f"{where}: unknown retention event in {r['id']}")
+        if "bands" in r and ("below" in r["bands"][-1] or any("below" not in b for b in r["bands"][:-1])):
+            raise ValueError(f"{where}: only the last band of {r['id']} may have no upper limit")
+    if "outsourcing" in p and not {"register_ref", "clauses", "reviews", "not_allowed"} <= set(p["outsourcing"]):
+        raise ValueError(f"{where}: outsourcing needs register_ref, clauses, reviews, not_allowed")
 
 
 def _validate(p: dict, where: str) -> dict:
@@ -43,6 +61,7 @@ def _validate(p: dict, where: str) -> dict:
     for c in p.get("controls", []):
         if not {"id", "label", "activity"} <= set(c):
             raise ValueError(f"{where}: control needs id, label, activity")
+    _validate_sector(p, where)
     for t, r in p["rights"].items():
         if t not in REQUEST_TYPES:
             raise ValueError(f"{where}: unknown right {t}")
@@ -87,7 +106,7 @@ def _working(d: date, hol: set[date]) -> bool:
     return d.weekday() < 5 and d not in hol
 
 
-def add_months(start: datetime, months: int) -> datetime:
+def add_months(start: D, months: int) -> D:
     """Corresponding date N months later; the last day of the month when there is none (31 Mar + 1 = 30 Apr)."""
     m = start.month - 1 + months
     y, m = start.year + m // 12, m % 12 + 1
@@ -175,7 +194,7 @@ def is_privacy(code: str) -> bool:
 
 
 def primary(codes: list[str]) -> str:
-    """The default law for rights requests: the first enabled privacy law (security packs have no rights)."""
+    """The default law for rights requests: the first enabled privacy law (security and sector packs have no rights)."""
     return next((c for c in codes if is_privacy(c)), "dpdp")
 
 
@@ -201,18 +220,23 @@ def honours_gpc(codes: list[str]) -> bool:
 
 
 # ------------------------------------------------------------------ breach
-def breach_duties(codes: list[str], aware_at: datetime, protected_systems: list[str] | None = None) -> list[dict]:
+def breach_duties(codes: list[str], aware_at: datetime, protected_systems: list[str] | None = None,
+                  detected_at: datetime | None = None, at_processor: bool = False) -> list[dict]:
     """The notification duties each enabled law adds for one incident, with fixed deadlines where the law has one."""
     out = []
     for c in codes:
         for b in get(c)["breach"]:
             if b.get("condition") == "affects_protected_system" and not protected_systems:
                 continue
+            if b.get("condition") == "involves_processor" and not at_processor:
+                continue
             due = b["due"]
-            fixed = None if "rule" in due or due.get("from", "aware_at") != "aware_at" else apply(aware_at, due, c)
+            # RBI counts from detection, not from when the organisation became aware; the rest follow another duty.
+            start = {"aware_at": aware_at, "detected_at": detected_at or aware_at}.get(due.get("from", "aware_at"))
+            fixed = None if "rule" in due or start is None else apply(start, due, c)
             out.append({"regime": c, "recipient": b["recipient"], "label": b["label"], "ref": b.get("ref"),
                         "condition": b.get("condition"), "due_at": fixed,
-                        "due_rule": due.get("rule") or (f"after:{due['from']}" if due.get("from", "aware_at") != "aware_at" else None)})
+                        "due_rule": due.get("rule") or (f"after:{due['from']}" if start is None else None)})
     return out
 
 

@@ -94,6 +94,25 @@ def _security_checks(sec: dict, code: str) -> list[dict]:
     return checks
 
 
+def _sector_checks(cur: Cursor, tid, sec: dict, code: str) -> list[dict]:
+    """Sector packs: the security-style roles and controls, plus incident reports, retention rules and outsourcing."""
+    from dpdp.modules import outsourcing, statutory
+    duties = _duties(cur, tid, code)
+    checks = [_check("breach_duties_on_time", "No overdue incident reports to the regulator", duties["overdue"] == 0,
+                     f"{duties['overdue']} overdue of {duties['open']} open", "/console/breaches")]
+    for r in statutory.coverage(cur, tid):
+        if r["regime"] == code:
+            checks.append(_check(f"retention_{r['id']}", f"Data map shows where these are kept: {r['label'].lower()}",
+                                 r["assets"] > 0, f"{r['assets']} data assets; {r['ref']}", "/console/erasure"))
+    if "outsourcing" in regimes.get(code):
+        reg = [a for a in outsourcing.register(cur, tid) if not a["ended_on"]]
+        bad = [a["code"] for a in reg if any(g["regime"] in (code, None) for g in a["gaps"])]
+        checks += [_check("outsourcing_register", "Outsourcing register kept", bool(reg), f"{len(reg)} arrangements", "/console/vendors"),
+                   _check("outsourcing_gaps", "Every outsourcing arrangement meets the rules", bool(reg) and not bad,
+                          f"{len(bad)} with gaps" + (f": {', '.join(bad[:5])}" if bad else ""), "/console/vendors")]
+    return checks + _security_checks(sec, code)
+
+
 def overview_data(cur: Cursor, tid) -> dict:
     from dpdp.modules import security
     now = datetime.now(UTC)
@@ -101,7 +120,9 @@ def overview_data(cur: Cursor, tid) -> dict:
     sec = security.compliance_data(cur, tid) if any(not regimes.is_privacy(c) for c in codes) else {"packs": []}
     laws = []
     for code in codes:
-        checks = _privacy_checks(cur, tid, code) if regimes.is_privacy(code) else _security_checks(sec, code)
+        kind = regimes.get(code).get("kind", "privacy")
+        checks = (_privacy_checks(cur, tid, code) if kind == "privacy" else _sector_checks(cur, tid, sec, code) if kind == "sector"
+                  else _security_checks(sec, code))
         passed = sum(c["ok"] for c in checks)
         p = regimes.get(code)
         laws.append({"regime": code, "name": p["name"], "kind": p.get("kind", "privacy"), "reviewed": p["reviewed"],
