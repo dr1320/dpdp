@@ -14,7 +14,7 @@ import urllib.error
 from datetime import UTC, datetime, timedelta
 
 from dpdp.core import audit, channels, crypto, db, events, housekeeping, net, worm
-from dpdp.modules import breach, consent, governance, lifecycle, rights
+from dpdp.modules import breach, campaigns, consent, governance, imports, lifecycle, rights
 
 log = logging.getLogger("dpdp.worker")
 MAJORITY_GRACE = timedelta(days=30)
@@ -148,8 +148,15 @@ def run_sdf(tid, now: datetime) -> str | None:
 
 
 def run_notifications(tid, now: datetime) -> dict:
-    with db.tx(tid, "worker") as cur:
-        return channels.drain(cur, tid, now)
+    """Send what is queued, a batch per transaction, for up to 20 seconds."""
+    total: dict = {}
+    stop = time.monotonic() + 20
+    while True:
+        with db.tx(tid, "worker") as cur:
+            r = channels.drain(cur, tid, now)
+        total = {k: total.get(k, 0) + v for k, v in r.items()}
+        if sum(r.values()) < channels.DRAIN_BATCH or not r["messages_sent"] or time.monotonic() > stop:
+            return total
 
 
 def run_ntp(tid, now: datetime) -> str | None:
@@ -177,7 +184,8 @@ def run_once(now: datetime | None = None, checkpoint: bool = True, sender=_post)
     for tid in tenants():
         try:  # one tenant's failure must not stop the others
             r = {"timers": run_timers(tid, now), "majority": run_majority(tid, now), **run_sweeps(tid, now),
-                 **run_deliveries(tid, now, sender), **run_notifications(tid, now), "sdf_cycle": run_sdf(tid, now)}
+                 **run_deliveries(tid, now, sender), **campaigns.work(tid, now), **run_notifications(tid, now),
+                 "sdf_cycle": run_sdf(tid, now), **imports.work(tid, now)}
             if checkpoint:  # hourly by default
                 r["checkpoint"] = run_checkpoint(tid)
                 with db.tx(tid, "worker") as cur:
@@ -214,7 +222,10 @@ def main() -> None:
             log.info("pass complete %s", json.dumps(report, default=str))
         except Exception:  # noqa: BLE001
             log.exception("worker pass failed")
-        time.sleep(args.interval)
+            report = {}
+        # A large import should not wait out the interval between batches of parts.
+        if not any(r.get("import_parts") for r in report.values()):
+            time.sleep(args.interval)
 
 
 if __name__ == "__main__":

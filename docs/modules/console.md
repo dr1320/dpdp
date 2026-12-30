@@ -18,6 +18,7 @@
 | Rights & grievances | Work requests, complete tasks, extend, pause, close, escalate |
 | Breaches | Report incidents and drills, draft and approve intimations, track every law's duties |
 | Consent & notices | Purposes, legal bases, notices and publication |
+| Import & re-notice | Import existing customers and past consents, send them a notice, follow who has been told and what they chose |
 | Retention & erasure | Policies, cascades, legal holds, journal |
 | Data map & RoPA | Systems, assets, lineage, RoPA download |
 | Processors | Registry, DPAs, attestations |

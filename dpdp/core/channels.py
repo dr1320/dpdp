@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Protocol
 
 MAX_ATTEMPTS = 8
+DRAIN_BATCH = 200
 
 
 class Channel(Protocol):
@@ -116,13 +117,15 @@ def send_now(kind: str, to: str, subject: str, body: str, template: str, locale:
     return get(kind).send(to, subject, body, template, locale)
 
 
-def drain(cur, tenant_id, now: datetime | None = None, limit: int = 200) -> dict:
+def drain(cur, tenant_id, now: datetime | None = None, limit: int = DRAIN_BATCH) -> dict:
     """Deliver queued principal messages. Contact details are decrypted only here."""
-    from dpdp.modules import identity
+    from dpdp.modules import campaigns, identity
     now = now or datetime.now(UTC)
     sent = failed = skipped = 0
     rows = cur.execute("""SELECT * FROM notify.messages WHERE tenant_id=%s AND status IN ('queued','failed')
-                          AND next_attempt_at <= %s ORDER BY created_at LIMIT %s FOR UPDATE SKIP LOCKED""",
+                          AND next_attempt_at <= %s
+                          ORDER BY (ref_type IS NOT DISTINCT FROM 'campaign_recipient'), created_at
+                          LIMIT %s FOR UPDATE SKIP LOCKED""",  # breach and erasure notices go before campaigns
                        (tenant_id, now, limit)).fetchall()
     for m in rows:
         if m["channel"] == "in_app":
@@ -138,6 +141,8 @@ def drain(cur, tenant_id, now: datetime | None = None, limit: int = 200) -> dict
             skipped += 1
             continue
         r = m["rendered"]
+        if m["ref_type"] == "campaign_recipient":  # personal links are made here, so they are never stored
+            r = campaigns.with_link(cur, tenant_id, m["ref_id"], r)
         try:
             ref = send_now(m["channel"], to, r.get("subject", ""), r.get("body", ""), m["template"], m["locale"])
             cur.execute("UPDATE notify.messages SET status='sent', sent_at=now(), provider_ref=%s, attempts=attempts+1 "

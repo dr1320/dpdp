@@ -25,6 +25,15 @@ These are estimates to start from, not benchmark results. Measure your own hardw
 
 Writes level off at about 140 per second **per tenant**, because every write appends to that tenant's audit hash chain, which takes the tenant's chain lock until the transaction commits. Different tenants don't wait for each other. That is about 500,000 new consents an hour for one fiduciary.
 
+**Bulk import is not held to that limit.** An [import](../modules/import.md) writes one audit entry per part of up to 5,000 rows. Measured on one 4-vCPU machine running everything (API, workers, PostgreSQL 16 with default settings), at two consents per new customer, while another client recorded consents through the API:
+
+| Import | Workers | Checked on upload | Written to the ledger | Live `POST /v1/consent` meanwhile |
+| --- | --- | --- | --- | --- |
+| 100,000 consents, 50,000 customers | 1 | 1 s | 15 s (about 6,500 a second) | p50 14 ms, p95 24 ms |
+| 400,000 consents, 200,000 customers | 2 | 3 s | 35 s (about 11,000 a second) | p50 15 ms, p95 24 ms, max 98 ms |
+
+Expect lower rates as tables outgrow memory. Raise PostgreSQL's `max_wal_size` before an import of millions of rows.
+
 The proxy limits each client IP address to 50 requests a second (`limit_req zone=api` in `deploy/compose/nginx/dpdp.conf.template`), with bursts of 100. If your applications reach the platform from a few server IP addresses, raise that limit for them, or they will get `503` errors at peak.
 
 | Size | Data principals | Requests per second (peak) | API | Worker | PostgreSQL |

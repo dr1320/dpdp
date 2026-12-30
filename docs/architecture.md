@@ -27,7 +27,7 @@ flowchart LR
 | --- | --- |
 | `dpdp/main.py` | App, middleware (request ids, metrics), routers, `/ui` static serving |
 | `dpdp/core/` | Database access, auth, audit chain, crypto and KMS, events and timers, outbound HTTP rules, notifications, housekeeping, observability, WORM export |
-| `dpdp/modules/` | One file per module: `consent`, `identity`, `rights`, `lifecycle`, `breach`, `registry`, `discovery`, `governance`, `portal`, `verifiers`, `privacy`, `security`, `platform`, `admin` |
+| `dpdp/modules/` | One file per module: `consent`, `imports`, `campaigns`, `identity`, `rights`, `lifecycle`, `breach`, `registry`, `discovery`, `governance`, `portal`, `verifiers`, `privacy`, `security`, `platform`, `admin` |
 | `dpdp/regimes/` | The law packs (JSON) and the engine that reads them |
 | `dpdp/worker.py` | Timers, sweeps, deliveries, notifications, checkpoints, housekeeping, NTP checks |
 | `migrations/` | Plain SQL, applied in order by `scripts/migrate.py` |

@@ -48,6 +48,7 @@ nav:
   - Architecture: architecture.md
   - Modules:
       - Consent and notices: modules/consent.md
+      - Import and re-notice: modules/import.md
       - Identity, children and guardians: modules/identity.md
       - Rights and grievances: modules/rights.md
       - Retention and erasure: modules/lifecycle.md

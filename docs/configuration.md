@@ -81,6 +81,7 @@ All settings are environment variables, read once at start-up. In Kubernetes, pu
 | `DPDP_SESSION_RETENTION_DAYS` | 7 | Guardian verification sessions |
 | `DPDP_DELIVERY_RETENTION_DAYS` | 30 | Delivered webhooks. Never below 180 days when the CERT-In pack is on |
 | `DPDP_TIMER_RETENTION_DAYS` | 90 | Fired or cancelled timers |
+| `DPDP_IMPORT_STAGING_DAYS` | 14 | Uploaded rows of an import that was never started, or failed and was not retried |
 | `DPDP_NOTIFY_RETENTION_DAYS` | 400 | Copies of messages sent to principals (never below 365) |
 
 ## Other

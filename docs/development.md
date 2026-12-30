@@ -11,7 +11,7 @@ The tests create a scratch database and run against real PostgreSQL, not mocks, 
 
 ## Browser tests and accessibility
 
-The browser tests in `web/e2e` use Playwright. They sign in to the console with an API key, check the compliance overview, open a rights request, record a breach with CERT-In and NCIIPC duties, visit the main pages, and sign in to the portal with a one-time code to opt out and make a request. Every page they visit is also checked with axe-core against WCAG 2.1 A and AA, and any violation fails the test.
+The browser tests in `web/e2e` use Playwright. They sign in to the console with an API key, check the compliance overview, open a rights request, record a breach with CERT-In and NCIIPC duties, visit the main pages, and sign in to the portal with a one-time code to opt out and make a request. Another test imports a file, runs a campaign and answers from the personal link. Every page they visit is also checked with axe-core against WCAG 2.1 A and AA, and any violation fails the test.
 
 ```bash
 DPDP_OWNER_DSN=postgresql://postgres@localhost/dpdp python scripts/migrate.py

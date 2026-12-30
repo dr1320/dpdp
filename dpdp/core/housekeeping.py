@@ -52,4 +52,6 @@ def run(cur: Cursor, tenant_id, now: datetime) -> dict:
         """DELETE FROM notify.messages WHERE ctid IN (SELECT ctid FROM notify.messages
            WHERE tenant_id=%s AND status IN ('sent','skipped','dead') AND created_at < %s LIMIT %s)""",
         (tenant_id, notices, BATCH)).rowcount
+    from dpdp.modules import imports
+    out["imports_expired"] = imports.housekeep(cur, tenant_id, now - timedelta(days=_days("DPDP_IMPORT_STAGING_DAYS", 14)))
     return {k: v for k, v in out.items() if v}

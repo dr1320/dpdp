@@ -245,6 +245,10 @@ def append_artifact(cur: Cursor, tenant_id, *, principal_token: str, purpose: di
                     cm_artifact_ref: str | None = None, exclude_subscriber=None) -> dict:
     """Append one artifact, maintain current state and the per-(principal, purpose) hash chain,
     emit the event and the audit entry, all in the caller's transaction."""
+    # Every writer locks the person first and the audit chain last, so a live request and a bulk import that touch the
+    # same person wait for each other instead of deadlocking.
+    cur.execute("SELECT 1 FROM identity.principals WHERE tenant_id=%s AND principal_token=%s FOR UPDATE",
+                (tenant_id, principal_token))
     state = cur.execute("""SELECT * FROM consent.consent_state WHERE tenant_id=%s AND principal_token=%s AND purpose_id=%s
                            FOR UPDATE""", (tenant_id, principal_token, purpose["purpose_id"])).fetchone()
     seq = (state["consent_seq"] if state else 0) + 1
@@ -286,6 +290,15 @@ def append_artifact(cur: Cursor, tenant_id, *, principal_token: str, purpose: di
                         WHERE active AND 'consent.v1' = ANY(topics) AND kind IN ('internal_app','processor')""",
                     (artifact_id,))
     return art
+
+
+def entry_hash(a: dict) -> bytes:
+    """Recompute a stored ledger entry's hash (the row plus its purpose code as `purpose`)."""
+    return crypto.chain_hash(bytes(a["prev_hash"]) if a["prev_hash"] else None, {
+        "artifact_id": str(a["artifact_id"]), "tenant_id": str(a["tenant_id"]), "principal_token": a["principal_token"],
+        "purpose": a["purpose"], "consent_seq": a["consent_seq"], "status": a["status"], "locale": a["locale"],
+        "source": a["source"], "notice_item_hash": bytes(a["notice_item_hash"]).hex() if a["notice_item_hash"] else None,
+        "guardian_token": a["guardian_token"], "occurred_at": a["occurred_at"].astimezone(UTC).isoformat()})
 
 
 # ============================================================== record consent
@@ -618,21 +631,19 @@ def history(principal_ref: str, caller: Caller = Depends(require("consent:admin"
         rows = cur.execute("""SELECT a.*, p.code AS purpose FROM consent.consent_artifacts a JOIN consent.purposes p USING (purpose_id)
                               WHERE a.tenant_id=%s AND a.principal_token=%s ORDER BY p.code, a.consent_seq""",
                            (caller.tenant_id, principal["principal_token"])).fetchall()
+        renotices = cur.execute("""SELECT c.name AS campaign, r.channel, r.notified_at, r.opened_at, r.responded_at, r.response, r.lapsed_at
+                                   FROM consent.campaign_recipients r JOIN consent.campaigns c USING (campaign_id)
+                                   WHERE r.tenant_id=%s AND r.principal_token=%s AND r.notified_at IS NOT NULL ORDER BY r.notified_at""",
+                                (caller.tenant_id, principal["principal_token"])).fetchall()
     chains: dict[str, dict] = {}
     for a in rows:
         c = chains.setdefault(a["purpose"], {"valid": True, "prev": None})
-        hashed = {"artifact_id": str(a["artifact_id"]), "tenant_id": str(a["tenant_id"]),
-                  "principal_token": a["principal_token"], "purpose": a["purpose"], "consent_seq": a["consent_seq"],
-                  "status": a["status"], "locale": a["locale"], "source": a["source"],
-                  "notice_item_hash": bytes(a["notice_item_hash"]).hex() if a["notice_item_hash"] else None,
-                  "guardian_token": a["guardian_token"],
-                  "occurred_at": a["occurred_at"].astimezone(UTC).isoformat()}
         ok = (bytes(a["prev_hash"]) if a["prev_hash"] else None) == c["prev"] and \
-            crypto.chain_hash(c["prev"], hashed) == bytes(a["row_hash"])
+            entry_hash(a) == bytes(a["row_hash"])
         c["valid"] = c["valid"] and ok
         c["prev"] = bytes(a["row_hash"])
     return {"principal_token": principal["principal_token"],
-            "chains": {k: {"valid": v["valid"]} for k, v in chains.items()},
+            "chains": {k: {"valid": v["valid"]} for k, v in chains.items()}, "renotices": renotices,
             "artifacts": [{"artifact_id": str(a["artifact_id"]), "purpose": a["purpose"], "status": a["status"],
                            "consent_seq": a["consent_seq"], "source": a["source"], "locale": a["locale"],
                            "occurred_at": a["occurred_at"], "recorded_at": a["recorded_at"],

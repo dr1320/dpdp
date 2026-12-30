@@ -20,6 +20,16 @@ Publishing a release on GitHub runs the `release` workflow, which builds these a
 
 To publish a new version: update `version` in `pyproject.toml` and `deploy/helm/dpdp-platform/Chart.yaml`, add a section here, merge to `main`, then on GitHub go to *Releases → Draft a new release*, create the tag (for example `v1.6.0`) on `main`, and click *Publish release*. The packages appear on the release within about 20 minutes. To rebuild the packages of an existing release, run *Actions → release → Run workflow* with its tag.
 
+## Unreleased
+
+Run the migrations before starting the new version (`012_import_renotice.sql`).
+
+- **New: import existing customers and past consents.** Upload a CSV in the console or with `scripts/import_consents.py`, match your columns, see what would be rejected and why, then start. An import never brings back a consent someone refused or withdrew here. See [Import and re-notice](modules/import.md).
+- **New: re-notice campaigns** for the Section 5(2) notice, by email and SMS, with a personal link to keep or withdraw each consent, reminders, live progress, a list of people not reached, and proof of who was told.
+- Live consent writes now lock the person before the audit chain. Two simultaneous first consents for one person used to fail with an error; now they queue.
+- The worker sends queued messages for up to 20 seconds a pass instead of one batch of 200, with breach and erasure notices ahead of campaigns.
+- Fix: some invalid API input returned a 500 error instead of 422 with the reason.
+
 ## 1.5.1 (23 December 2026)
 
 Fixes found by testing a production-style installation end to end. Upgrade from 1.5 needs no migration. The first release built by the new release workflow, with every package in the table above.

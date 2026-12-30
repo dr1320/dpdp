@@ -17,6 +17,10 @@ Code: `dpdp/modules/portal.py`; UI in `web/src/portal`.
 - **Guardians** verify themselves and consent for a child.
 - **Languages**: English and Hindi, chosen from the browser or the language menu.
 
+## Personal notice link: `/ui/notice/<tenant>/<token>`
+
+People in a [re-notice campaign](import.md#re-notice-campaigns) read the notice and keep or withdraw each consent here, without signing in.
+
 ## Vendor portal: `/ui/vendor/<token>`
 
 Processors open a single-use link from an attestation campaign, answer the questionnaire and submit. The link stops working after use.
