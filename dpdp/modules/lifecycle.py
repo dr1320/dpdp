@@ -131,15 +131,7 @@ def release_hold(hold_id: uuid.UUID, caller: Caller = Depends(require("lifecycle
                         (caller.actor, caller.tenant_id, hold_id)).fetchone()
         if not h:
             raise Problem(404, "hold_not_found")
-        # Resume tasks that were excepted only because of this hold.
-        tasks = cur.execute("""UPDATE lifecycle.erasure_tasks SET status='queued', exception=NULL, updated_at=now()
-                               WHERE tenant_id=%s AND status='excepted' AND exception->>'type'='legal_hold'
-                                 AND exception->>'hold_id'=%s RETURNING cascade_id""",
-                            (caller.tenant_id, str(hold_id))).fetchall()
-        resumed = sorted({str(t["cascade_id"]) for t in tasks})
-        for cid in resumed:
-            cur.execute("UPDATE lifecycle.erasure_cascades SET status='running' WHERE cascade_id=%s", (cid,))
-            dispatch(cur, caller.tenant_id, cid)
+        resumed = _resume_after_hold(cur, caller.tenant_id, hold_id)
         audit.record(cur, caller.tenant_id, actor_type="user", actor_id=caller.actor, action="legal_hold.release",
                      resource=f"legal_hold:{hold_id}", details={"resumed_cascades": resumed})
     return {"hold_id": str(hold_id), "released": True, "resumed_cascades": resumed}
@@ -177,59 +169,98 @@ def create_cascade(cur: Cursor, tenant_id, *, token: str, trigger_type: str, tri
     return c
 
 
-def _plan(cur: Cursor, tenant_id, c: dict) -> None:
-    """One task per internal system (assets mapped to the purposes in scope) and per processor."""
-    assets = cur.execute("""SELECT DISTINCT a.asset_id, a.system_id, a.data_category, s.processor_id
+class _Restrictions:
+    """Everything that can stop an erasure for one person: legal holds and policy overrides."""
+
+    def __init__(self, cur: Cursor, tenant_id, token: str):
+        self.holds = _holds_for(cur, tenant_id, token)
+        self.overrides = _overrides(cur, tenant_id)
+
+    def for_system(self, system_id, cats: set[str]) -> dict | None:
+        """The exception that keeps this system's data, or None if it can be erased."""
+        hold = next((h for h in self.holds if (h["system_id"] in (None, system_id))
+                     and (not h["data_categories"] or cats & set(h["data_categories"]))), None)
+        if hold:
+            return {"type": "legal_hold", "hold_id": str(hold["hold_id"]), "ref": hold["reference"]}
+        ovr = next((o for o in self.overrides if cats & set(o["categories"])), None)
+        if ovr:
+            return {"type": "statutory_retention", "ref": ovr["law"],
+                    "retain_until": (datetime.now(UTC) + iso_duration(ovr["retain"])).date().isoformat(),
+                    "categories": sorted(cats & set(ovr["categories"]))}
+        return None
+
+    def for_processor(self, assets: list[dict]) -> dict | None:
+        """A hold on the person (not tied to one system) also preserves the copies processors keep for us."""
+        all_cats = {a["data_category"] for a in assets}
+        hold = next((h for h in self.holds if h["system_id"] is None
+                     and (not h["data_categories"] or all_cats & set(h["data_categories"]))), None)
+        if hold:
+            return {"type": "legal_hold", "hold_id": str(hold["hold_id"]), "ref": hold["reference"]}
+        return None
+
+
+def _assets_in_scope(cur: Cursor, tenant_id, c: dict) -> list[dict]:
+    return cur.execute("""SELECT DISTINCT a.asset_id, a.system_id, a.data_category
                              FROM inventory.data_assets a
                              JOIN inventory.asset_purposes ap USING (asset_id)
                              JOIN consent.purposes p ON p.purpose_id = ap.purpose_id
-                             JOIN inventory.systems s ON s.system_id = a.system_id
                             WHERE a.tenant_id=%s AND (%s::text[] IS NULL OR p.code = ANY(%s::text[]))""",
-                         (tenant_id, c["purpose_codes"], c["purpose_codes"])).fetchall()
-    holds = _holds_for(cur, tenant_id, c["principal_token"])
-    overrides = _overrides(cur, tenant_id)
+                       (tenant_id, c["purpose_codes"], c["purpose_codes"])).fetchall()
+
+
+def _add_task(cur: Cursor, tenant_id, c: dict, exception: dict | None, *, system_id=None, processor_id=None, asset_ids=()) -> None:
+    cur.execute("""INSERT INTO lifecycle.erasure_tasks (tenant_id, cascade_id, target_type, system_id, processor_id, asset_ids,
+                                                        action, status, exception)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (tenant_id, c["cascade_id"], "system" if system_id else "processor", system_id, processor_id, list(asset_ids),
+                 "restrict" if exception else c["mode"], "excepted" if exception else "queued",
+                 json.dumps(exception) if exception else None))
+
+
+def _plan(cur: Cursor, tenant_id, c: dict) -> None:
+    """One task per internal system (assets mapped to the purposes in scope) and per processor."""
+    assets = _assets_in_scope(cur, tenant_id, c)
+    limits = _Restrictions(cur, tenant_id, c["principal_token"])
     by_system: dict = {}
     for a in assets:
         by_system.setdefault(a["system_id"], []).append(a)
     for system_id, rows in by_system.items():
-        cats = {r["data_category"] for r in rows}
-        hold = next((h for h in holds if (h["system_id"] in (None, system_id))
-                     and (not h["data_categories"] or cats & set(h["data_categories"]))), None)
-        ovr = next((o for o in overrides if cats & set(o["categories"])), None)
-        action, status, exception = c["mode"], "queued", None
-        if hold:
-            action, status = "restrict", "excepted"
-            exception = {"type": "legal_hold", "hold_id": str(hold["hold_id"]), "ref": hold["reference"]}
-        elif ovr:
-            action, status = "restrict", "excepted"
-            exception = {"type": "statutory_retention", "ref": ovr["law"],
-                         "retain_until": (datetime.now(UTC) + iso_duration(ovr["retain"])).date().isoformat(),
-                         "categories": sorted(cats & set(ovr["categories"]))}
-        cur.execute("""INSERT INTO lifecycle.erasure_tasks (tenant_id, cascade_id, target_type, system_id, asset_ids,
-                                                            action, status, exception)
-                       VALUES (%s,%s,'system',%s,%s,%s,%s,%s)""",
-                    (tenant_id, c["cascade_id"], system_id, [r["asset_id"] for r in rows], action, status,
-                     json.dumps(exception) if exception else None))
+        _add_task(cur, tenant_id, c, limits.for_system(system_id, {r["data_category"] for r in rows}), system_id=system_id,
+                  asset_ids=[r["asset_id"] for r in rows])
     if c["include_processors"]:
-        asset_ids = [a["asset_id"] for a in assets]
-        procs = cur.execute("""SELECT DISTINCT to_processor_id AS pid FROM inventory.lineage_edges
-                               WHERE tenant_id=%s AND to_processor_id IS NOT NULL AND from_asset = ANY(%s)
-                               UNION SELECT DISTINCT processor_id FROM inventory.systems
-                               WHERE tenant_id=%s AND processor_id IS NOT NULL AND system_id = ANY(%s)""",
-                            (tenant_id, asset_ids, tenant_id, list(by_system))).fetchall()
-        all_cats = {a["data_category"] for a in assets}
-        # A hold on the person (not tied to one system) also preserves the copies processors keep for us.
-        proc_hold = next((h for h in holds if h["system_id"] is None
-                          and (not h["data_categories"] or all_cats & set(h["data_categories"]))), None)
-        for p in procs:
-            status, exception, action = "queued", None, c["mode"]
-            if proc_hold:
-                action, status = "restrict", "excepted"
-                exception = {"type": "legal_hold", "hold_id": str(proc_hold["hold_id"]), "ref": proc_hold["reference"]}
-            cur.execute("""INSERT INTO lifecycle.erasure_tasks (tenant_id, cascade_id, target_type, processor_id, action, status,
-                                                                exception)
-                           VALUES (%s,%s,'processor',%s,%s,%s,%s)""",
-                        (tenant_id, c["cascade_id"], p["pid"], action, status, json.dumps(exception) if exception else None))
+        for p in cur.execute("""SELECT DISTINCT to_processor_id AS pid FROM inventory.lineage_edges
+                                WHERE tenant_id=%s AND to_processor_id IS NOT NULL AND from_asset = ANY(%s)
+                                UNION SELECT DISTINCT processor_id FROM inventory.systems
+                                WHERE tenant_id=%s AND processor_id IS NOT NULL AND system_id = ANY(%s)""",
+                             (tenant_id, [a["asset_id"] for a in assets], tenant_id, list(by_system))).fetchall():
+            _add_task(cur, tenant_id, c, limits.for_processor(assets), processor_id=p["pid"])
+
+
+def _resume_after_hold(cur: Cursor, tenant_id, hold_id) -> list[str]:
+    """Plan again what this hold kept. Data another hold or an override still protects stays kept."""
+    tasks = cur.execute("""SELECT t.* FROM lifecycle.erasure_tasks t JOIN lifecycle.erasure_cascades c USING (cascade_id)
+                           WHERE t.tenant_id=%s AND t.status='excepted' AND t.exception->>'type'='legal_hold'
+                             AND t.exception->>'hold_id'=%s AND c.status <> 'cancelled' FOR UPDATE OF t""",
+                        (tenant_id, str(hold_id))).fetchall()
+    resumed = sorted({str(t["cascade_id"]) for t in tasks})
+    for cid in resumed:
+        c = cur.execute("SELECT * FROM lifecycle.erasure_cascades WHERE cascade_id=%s FOR UPDATE", (cid,)).fetchone()
+        limits = _Restrictions(cur, tenant_id, c["principal_token"])
+        for t in (t for t in tasks if str(t["cascade_id"]) == cid):
+            if t["system_id"]:
+                cats = {r["data_category"] for r in cur.execute(
+                    "SELECT data_category FROM inventory.data_assets WHERE tenant_id=%s AND asset_id = ANY(%s)",
+                    (tenant_id, t["asset_ids"]))}
+                exception = limits.for_system(t["system_id"], cats)
+            else:
+                exception = limits.for_processor(_assets_in_scope(cur, tenant_id, c))
+            cur.execute("""UPDATE lifecycle.erasure_tasks SET action=%s, status=%s, exception=%s, updated_at=now()
+                           WHERE task_id=%s""", ("restrict" if exception else c["mode"], "excepted" if exception else "queued",
+                                                 json.dumps(exception) if exception else None, t["task_id"]))
+        if c["status"] != "awaiting_notice":  # otherwise the 48-hour notice is still running; its timer dispatches
+            cur.execute("UPDATE lifecycle.erasure_cascades SET status='running' WHERE cascade_id=%s", (cid,))
+            dispatch(cur, tenant_id, cid)
+    return resumed
 
 
 def dispatch(cur: Cursor, tenant_id, cascade_id) -> None:
