@@ -148,3 +148,26 @@ def test_released_hold_does_not_skip_the_48_hour_notice(seeded):
     api.post(f"/v1/legal-holds/{hold}/release")
     after = api.get(f"/v1/erasure/cascade/{c['cascade_id']}").json()
     assert after["status"] == "awaiting_notice" and {t["status"] for t in after["plan"]} == {"queued"}
+
+
+def test_connector_reads_the_subject_of_an_open_task_only(seeded):
+    api = seeded
+    api.post("/v1/consent", json=consent_body(api, ref="cust_s"))
+    c = api.post("/v1/erasure/cascade", json={"principal_ref": "cust_s", "scope": {"purposes": ["marketing_email"]}}).json()
+    tasks = {t["target"]: t["task_id"] for t in c["plan"]}
+    url = f"/v1/erasure/tasks/{tasks['system:crm-db']}/subject"
+    key = api.post("/v1/admin/api-clients", json={"name": "receipts-only", "scopes": ["erasure:receipt"]}).json()["api_key"]
+    assert api.c.get(url, headers={"Authorization": f"Bearer {key}"}).status_code == 403
+    r = api.get(url).json()
+    assert r["principal_ref"] == "cust_s" and r["purposes"] == ["marketing_email"]
+    assert [a["locator"] for a in r["assets"]] == ["public.customers.email"]
+    assert api.get(f"/v1/erasure/tasks/{tasks['processor:mailer-co']}/subject").status_code == 404
+    # a hold placed after the task was sent stops the connector
+    hold = api.post("/v1/legal-holds", json={"reference": "LH-9", "reason": "suit", "principal_ref": "cust_s"}).json()
+    assert api.get(url).json()["title"] == "legal_hold_applies"
+    api.post(f"/v1/legal-holds/{hold['hold_id']}/release")
+    assert api.get(url).status_code == 200
+    api.post("/v1/erasure/receipts", json={"task_id": tasks["system:crm-db"], "result": "erased",
+                                           "completed_at": datetime.now(UTC).isoformat()})
+    assert api.get(url).json()["title"] == "task_not_open"
+    assert len(api.get("/v1/audit/events", params={"action": "erasure.subject.read"}).json()) == 2

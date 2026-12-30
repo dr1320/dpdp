@@ -171,6 +171,7 @@
 | `GET` | `/v1/erasure/cascades` | List Cascades |
 | `GET` | `/v1/erasure/journal` | Replayed by every system after a backup restore, before it goes live (scripts/replay_erasures.py). |
 | `POST` | `/v1/erasure/receipts` | Erasure Receipt |
+| `GET` | `/v1/erasure/tasks/{task_id}/subject` | For connectors: whose record an open erasure task concerns, and which fields. Answers only while the task waits for |
 | `GET` | `/v1/legal-holds` | List Holds |
 | `POST` | `/v1/legal-holds` | Place Hold |
 | `POST` | `/v1/legal-holds/{hold_id}/release` | Release Hold |

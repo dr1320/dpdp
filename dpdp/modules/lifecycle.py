@@ -18,7 +18,7 @@ from psycopg import Cursor
 from pydantic import BaseModel, Field
 
 from dpdp.config import settings
-from dpdp.core import audit, db, events, notify
+from dpdp.core import audit, crypto, db, events, notify
 from dpdp.core.auth import Caller, require
 from dpdp.core.errors import Problem
 from dpdp.modules import identity
@@ -433,6 +433,37 @@ class ReceiptIn(BaseModel):
     completed_at: datetime
     reason: str | None = None
     attestation: dict = {}
+
+
+@router.get("/v1/erasure/tasks/{task_id}/subject")
+def erasure_subject(task_id: uuid.UUID, caller: Caller = Depends(require("erasure:subject"))):
+    """For connectors: whose record an open erasure task concerns, and which fields. Answers only while the task waits for
+    a receipt, and refuses when a legal hold has been placed since it was sent, so call it again just before erasing."""
+    tid = caller.tenant_id
+    with db.tx(tid, caller.actor) as cur:
+        t = cur.execute("""SELECT t.*, c.principal_token, c.purpose_codes, s.code AS system
+                           FROM lifecycle.erasure_tasks t JOIN lifecycle.erasure_cascades c USING (cascade_id)
+                           LEFT JOIN inventory.systems s ON s.system_id=t.system_id
+                           WHERE t.tenant_id=%s AND t.task_id=%s""", (tid, task_id)).fetchone()
+        if not t or t["target_type"] != "system":
+            raise Problem(404, "task_not_found")
+        if t["status"] != "sent":
+            raise Problem(409, "task_not_open", t["status"])
+        assets = cur.execute("""SELECT asset_id, locator, data_category FROM inventory.data_assets
+                                WHERE tenant_id=%s AND asset_id = ANY(%s) ORDER BY locator""", (tid, t["asset_ids"])).fetchall()
+        cats = {a["data_category"] for a in assets}
+        hold = next((h for h in _holds_for(cur, tid, t["principal_token"]) if h["system_id"] in (None, t["system_id"])
+                     and (not h["data_categories"] or cats & set(h["data_categories"]))), None)
+        if hold:
+            raise Problem(409, "legal_hold_applies", hold["reference"])
+        p = identity.by_token(cur, tid, t["principal_token"])
+        if not p or p["erased_at"]:
+            raise Problem(410, "principal_erased")
+        ref = crypto.decrypt(tid, p["ref_ciphertext"]).decode()
+        audit.record(cur, tid, actor_type="service", actor_id=caller.actor, action="erasure.subject.read",
+                     resource=f"erasure_task:{task_id}", details={"system": t["system"]})
+    return {"task_id": str(task_id), "system": t["system"], "action": t["action"], "purposes": t["purpose_codes"],
+            "principal_ref": ref, "assets": assets}
 
 
 @router.post("/v1/erasure/receipts")
