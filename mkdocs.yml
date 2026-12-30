@@ -1,7 +1,7 @@
 site_name: DPDP Compliance Platform
 site_description: Self-hosted compliance platform for India's DPDP Act 2023 and Rules 2025, with GDPR, UK GDPR, CCPA/CPRA, CERT-In and IT Act section 70 packs.
-site_url: https://dramitsinghindia.github.io/dpdp/
-repo_url: https://github.com/dramitsinghindia/dpdp
+site_url: https://dr1320.github.io/dpdp/
+repo_url: https://github.com/dr1320/dpdp
 repo_name: dpdp
 edit_uri: edit/main/docs/
 copyright: Documentation for the DPDP Compliance Platform. Not legal advice.

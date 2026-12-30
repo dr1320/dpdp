@@ -5,7 +5,7 @@ You need PostgreSQL 16 and either Docker, Kubernetes, or Python 3.11+ with Node 
 ## Docker Compose (single host)
 
 ```bash
-git clone https://github.com/dramitsinghindia/dpdp.git && cd dpdp
+git clone https://github.com/dr1320/dpdp.git && cd dpdp
 cp .env.example .env            # set real passwords, DPDP_MASTER_KEY and DPDP_SIGNING_SEED
 docker compose up -d --build    # postgres, migrate, api, worker
 docker compose run --rm migrate python scripts/bootstrap.py --slug acme --name "Acme Retail Pvt Ltd" --dpo-email dpo@acme.example

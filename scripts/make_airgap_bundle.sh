@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build one archive that installs the platform on servers with no internet access.
 #
-#   scripts/make_airgap_bundle.sh --version 1.4.0 --arch amd64 [--image ghcr.io/dramitsinghindia/dpdp:1.4.0]
+#   scripts/make_airgap_bundle.sh --version 1.4.0 --arch amd64 [--image ghcr.io/dr1320/dpdp:1.4.0]
 #                                 [--os-packages DIR] [--no-images] [--out dist/]
 #
 # Run it on a machine with internet access and Docker. The archive holds:
@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$version" ] || { echo "--version is required" >&2; exit 2; }
-image="${image:-ghcr.io/dramitsinghindia/dpdp:$version}"
+image="${image:-ghcr.io/dr1320/dpdp:$version}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 name="dpdp-airgap-$version-linux-$arch"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT

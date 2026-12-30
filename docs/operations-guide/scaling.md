@@ -65,10 +65,12 @@ The chart runs 3 API and 2 worker replicas by default, with a PodDisruptionBudge
 Release images are built for `linux/amd64` and `linux/arm64` from one release, so the same version runs on both. Each image is signed with cosign (keyless, by the GitHub release workflow) and carries an SBOM and build provenance. Check one before deploying:
 
 ```bash
-cosign verify ghcr.io/dramitsinghindia/dpdp:1.5.1 \
+cosign verify ghcr.io/dr1320/dpdp:1.5.1 \
   --certificate-identity-regexp 'https://github.com/dramitsinghindia/dpdp/.github/workflows/release.yml@refs/tags/v.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-docker buildx imagetools inspect ghcr.io/dramitsinghindia/dpdp:1.5.1 --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/dr1320/dpdp:1.5.1 --format '{{ json .SBOM }}'
 ```
+
+The GitHub account was renamed from `dramitsinghindia` to `dr1320` after 1.5.1. Signatures keep the name they were made under, so 1.5 and 1.5.1 verify with the old name, as above. For every later version, put `dr1320` in the identity instead, and don't accept the old name.
 
 The SPDX SBOM is also attached to each GitHub release.

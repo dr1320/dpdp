@@ -1,7 +1,7 @@
 dpdp_env_name: staging
 dpdp_hostname: privacy-staging.example.in
 dpdp_version: "1.5"
-dpdp_image: "ghcr.io/dramitsinghindia/dpdp:{{ dpdp_version }}"
+dpdp_image: "ghcr.io/dr1320/dpdp:{{ dpdp_version }}"
 dpdp_airgap: false
 dpdp_api_replicas: 2
 dpdp_worker_replicas: 1
