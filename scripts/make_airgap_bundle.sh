@@ -64,7 +64,26 @@ cp -r "$root/deploy/compose" "$root/deploy/helm" "$root/deploy/ansible" "$dst/de
 rm -rf "$dst/deploy/ansible/collections" "$dst/deploy/compose/.env" "$dst/deploy/compose/tls"
 
 echo "downloading Ansible collections"
-ansible-galaxy collection download -r "$root/deploy/ansible/requirements.yml" -p "$dst/collections" >/dev/null
+fetched=0
+for attempt in 1 2 3; do
+  if ansible-galaxy collection download -r "$root/deploy/ansible/requirements.yml" -p "$dst/collections" >/dev/null; then
+    fetched=1; break
+  fi
+  echo "Ansible Galaxy failed (attempt $attempt), retrying" >&2; sleep $((attempt * ${GALAXY_RETRY_SECONDS:-20}))
+done
+if [ "$fetched" = 0 ]; then
+  # Galaxy is down: take the same collections from the "ansible" package on PyPI, which ships them, and put them
+  # straight into deploy/ansible/collections, where ansible.cfg looks.
+  echo "Galaxy unreachable; using the collections bundled in the ansible package from PyPI" >&2
+  rm -rf "$dst/collections"/* "$work/venv"
+  python3 -m venv "$work/venv" && "$work/venv/bin/pip" install -q ansible
+  src="$("$work/venv/bin/python" -c 'import ansible_collections; print(list(ansible_collections.__path__)[0])')"
+  for c in $(sed -n 's/^ *- { *name: *\([a-z_]*\)\.\([a-z_]*\),.*/\1\/\2/p' "$root/deploy/ansible/requirements.yml"); do
+    mkdir -p "$dst/deploy/ansible/collections/ansible_collections/${c%/*}"
+    cp -r "$src/$c" "$dst/deploy/ansible/collections/ansible_collections/$c"
+  done
+  rm -rf "$work/venv"
+fi
 
 if [ -n "$os_packages" ]; then
   echo "adding OS packages from $os_packages"
@@ -79,7 +98,9 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 inv="${1:?give the inventory, e.g. inventories/prod/hosts.yml}"
 ( cd "$here" && sha256sum --quiet -c SHA256SUMS )
-ansible-galaxy collection install --offline -p "$here/deploy/ansible/collections" "$here"/collections/*.tar.gz
+if compgen -G "$here/collections/*.tar.gz" >/dev/null; then
+  ansible-galaxy collection install --offline -p "$here/deploy/ansible/collections" "$here"/collections/*.tar.gz
+fi
 cd "$here/deploy/ansible"
 ansible-playbook -i "$inv" site.yml --ask-vault-pass \
   -e dpdp_airgap=true -e dpdp_airgap_bundle_dir=/opt/dpdp-bundle -e "dpdp_airgap_source=$here" \
