@@ -110,6 +110,11 @@ jobs:
           python -m build --outdir dist
       - name: Helm chart (file, and OCI chart on ghcr.io)
         run: |
+          # the chart's defaults point at this release's image, whatever the tagged source says
+          img="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dpdp"
+          sed -i -E "0,/^  repository: .*/s##  repository: $img#; 0,/^  tag: .*/s##  tag: \"${{ steps.vars.outputs.version }}\"#" \
+            deploy/helm/dpdp-platform/values.yaml
+          grep -A2 '^image:' deploy/helm/dpdp-platform/values.yaml
           helm package deploy/helm/dpdp-platform --version "${{ steps.vars.outputs.version }}" \
             --app-version "${{ steps.vars.outputs.version }}" --destination dist
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -121,7 +126,13 @@ jobs:
           mkdir -p "build/$kit"
           git archive HEAD deploy scripts/bootstrap.py scripts/migrate.py scripts/verify_audit_export.py \
             scripts/e2e_journey.py scripts/e2e_docker.py migrations docs README.md .env.example | tar -x -C "build/$kit"
-          sed -i "s|^DPDP_IMAGE=.*|DPDP_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dpdp:$v|" "build/$kit/deploy/compose/.env.example"
+          # every default in the kit points at this release's image
+          img="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dpdp"
+          grep -rlE 'ghcr\.io/[A-Za-z0-9_.-]+/(dpdp|charts)' "build/$kit" | xargs -r sed -i -E "s#ghcr\.io/[A-Za-z0-9_.-]+/dpdp\b#$img#g; s#ghcr\.io/[A-Za-z0-9_.-]+/charts#ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts#g"
+          sed -i "s|^DPDP_IMAGE=.*|DPDP_IMAGE=$img:$v|" "build/$kit/deploy/compose/.env.example"
+          sed -i -E "s|^dpdp_version: .*|dpdp_version: \"$v\"|" build/$kit/deploy/ansible/inventories/*/group_vars/all/main.yml
+          cp deploy/helm/dpdp-platform/values.yaml "build/$kit/deploy/helm/dpdp-platform/values.yaml"   # patched above
+          grep -rn "dpdp_image\|dpdp_version\|DPDP_IMAGE\|^  repository\|^  tag" "build/$kit/deploy" | grep -v '{{ dpdp_' || true
           tar -C build -czf "dist/$kit.tar.gz" "$kit"
           (cd build && zip -qr "../dist/$kit.zip" "$kit")
       - name: PDF user manual
