@@ -28,6 +28,7 @@ Run the migrations before starting the new version (`012_import_renotice.sql`).
 - **New: re-notice campaigns** for the Section 5(2) notice, by email and SMS, with a personal link to keep or withdraw each consent, reminders, live progress, a list of people not reached, and proof of who was told.
 - Live consent writes now lock the person before the audit chain. Two simultaneous first consents for one person used to fail with an error; now they queue.
 - The worker sends queued messages for up to 20 seconds a pass instead of one batch of 200, with breach and erasure notices ahead of campaigns.
+- **Customer references stay out of server logs.** The API and nginx access logs no longer record query strings or the secret in a processor's link. New `POST /v1/consent/verify`, `POST /v1/consent/history` and `POST /v1/privacy/opt-outs/lookup` take the reference in the body, so other proxies can't log it either. The GET forms still work; move your apps to POST if your references identify people. Copy the new `nginx/dpdp.conf.template` when you upgrade.
 - Fix: some invalid API input returned a 500 error instead of 422 with the reason.
 
 ## 1.5.1 (23 December 2026)

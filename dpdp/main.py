@@ -69,7 +69,7 @@ async def security_headers(request, call_next):
     try:
         resp = await call_next(request)
     except Exception:
-        _log.exception("unhandled error on %s %s", request.method, request.url.path)
+        _log.exception("unhandled error on %s %s", request.method, getattr(request.scope.get("route"), "path", "unmatched"))
         raise
     finally:
         observability.request_id.reset(token)

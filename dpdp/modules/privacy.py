@@ -179,6 +179,17 @@ def opt_out_status(principal_ref: str,
             "sensitive": any(r["kind"] == "sensitive" for r in rows)}
 
 
+class OptOutLookup(BaseModel):
+    principal_ref: str = Field(min_length=1, max_length=256)
+
+
+@router.post("/v1/privacy/opt-outs/lookup")
+def opt_out_lookup(body: OptOutLookup,
+                   caller: Caller = Depends(require("consent:verify", "consent:admin", "rights:admin", "audit:read"))):
+    """The same status as GET /v1/privacy/opt-outs, with the reference in the body so that no access log records it."""
+    return opt_out_status(body.principal_ref, caller)
+
+
 class OptInIn(BaseModel):
     principal_ref: str = Field(min_length=1, max_length=256)
     kind: OptOutKind

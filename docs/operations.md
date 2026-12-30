@@ -13,6 +13,7 @@
 ## Monitoring
 
 - **Logs** are JSON lines in production (`DPDP_LOG_FORMAT`), each with the request id. Requests that fail with 5xx or take over a second are logged.
+- **Access logs** from the API and the bundled nginx leave out query strings and link secrets, so they hold no customer references. nginx still prints the full URL in its *error* log when it can't reach the API. If you put your own load balancer, API gateway or Kubernetes ingress in front, it writes its own log: have your apps use the [POST form](api/integration.md#3-check-before-you-process) of the consent check, or turn query strings off in that log.
 - **Metrics** at `GET /metrics` in Prometheus format: requests and latency by route, consent decisions by outcome, and compliance gauges per tenant (scores, overdue requests and breach duties, the audit chain). Protect it with `DPDP_METRICS_TOKEN` and keep it off the public ingress (the production proxy blocks it). Nothing is pushed anywhere. Ready-made Grafana dashboards and alert rules are in [Monitoring](operations-guide/monitoring.md).
 - **Dashboard** in the console: overdue requests, breach clocks, dead webhooks and unacknowledged withdrawals. The Cyber security page shows controls that are due.
 

@@ -509,6 +509,12 @@ def decide(cur: Cursor, tenant_id, principal_ref: str, purpose_code: str, at: da
 def verify(principal_ref: str, purpose: str, at: datetime | None = None,
            gpc: bool = Query(False, description="true when the visitor's browser sent Sec-GPC: 1 (Global Privacy Control)"),
            caller: Caller = Depends(require("consent:verify"))):
+    """May this person's data be used for this purpose? The reference is part of the URL here, which web servers and
+    proxies tend to log; use the POST form if your references identify people (phone numbers, account numbers)."""
+    return _decide_or_deny(caller, principal_ref, purpose, at, gpc)
+
+
+def _decide_or_deny(caller: Caller, principal_ref: str, purpose: str, at: datetime | None, gpc: bool) -> dict:
     try:
         with db.tx(caller.tenant_id, caller.actor) as cur:
             d = decide(cur, caller.tenant_id, principal_ref, purpose, at, gpc=gpc)
@@ -524,6 +530,17 @@ def verify(principal_ref: str, purpose: str, at: datetime | None = None,
 class VerifyItem(BaseModel):
     principal_ref: str = Field(min_length=1, max_length=256)
     purpose: str
+
+
+class VerifyIn(VerifyItem):
+    at: datetime | None = Field(None, description="ask what the answer was at a past time")
+    gpc: bool = Field(False, description="true when the visitor's browser sent Sec-GPC: 1 (Global Privacy Control)")
+
+
+@router.post("/v1/consent/verify")
+def verify_post(body: VerifyIn, caller: Caller = Depends(require("consent:verify"))):
+    """The same decision as the GET form, with the person's reference in the body so that no access log records it."""
+    return _decide_or_deny(caller, body.principal_ref, body.purpose, body.at, body.gpc)
 
 
 class VerifyBatchIn(BaseModel):
@@ -648,6 +665,16 @@ def history(principal_ref: str, caller: Caller = Depends(require("consent:admin"
                            "consent_seq": a["consent_seq"], "source": a["source"], "locale": a["locale"],
                            "occurred_at": a["occurred_at"], "recorded_at": a["recorded_at"],
                            "receipt_id": a["receipt_id"]} for a in rows]}
+
+
+class PersonIn(BaseModel):
+    principal_ref: str = Field(min_length=1, max_length=256)
+
+
+@router.post("/v1/consent/history")
+def history_post(body: PersonIn, caller: Caller = Depends(require("consent:admin", "audit:read"))):
+    """The same ledger as the GET form, with the person's reference in the body so that no access log records it."""
+    return history(body.principal_ref, caller)
 
 
 @router.post("/v1/consent/receipts/verify")
